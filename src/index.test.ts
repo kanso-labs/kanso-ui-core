@@ -9,6 +9,7 @@ describe('the main entry', () => {
   it('exports exactly the names below', () => {
     expect(Object.keys(entry).toSorted()).toEqual([
       'breakpoints',
+      'daily',
       'dark',
       'light',
     ])

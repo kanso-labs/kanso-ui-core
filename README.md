@@ -3,9 +3,9 @@
 [![License][license-shield]][license] [![Build][build-shield]][build-workflow]
 [![Test][test-shield]][test-workflow] [![Coverage][coverage-shield]][codecov]
 
-The design data Kanso UI's two component libraries share.
-[`@kanso-labs/kanso-ui`](https://github.com/kanso-labs/kanso-ui) draws it on the
-web and
+The design data Kanso UI's two component libraries share, in the Kanso design
+language. [`@kanso-labs/kanso-ui`](https://github.com/kanso-labs/kanso-ui) draws
+it on the web and
 [`@kanso-labs/react-native-kanso-ui`](https://github.com/kanso-labs/react-native-kanso-ui)
 on iOS and Android.
 
@@ -14,13 +14,13 @@ they read, so an app installs one of them rather than this.
 
 ## What it publishes
 
-| Import                                  | What it is                                                                                                                             |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `@kanso-labs/kanso-ui-core`             | `light` and `dark`, every `--kui-*` property at its value in each scheme; `breakpoints`, the window size classes; the `KuiTheme` type  |
-| `@kanso-labs/kanso-ui-core/glyphs`      | The path data of the glyphs both libraries draw inside their controls, one `<name>Path` constant each, and the 24-unit `gridSize`      |
-| `@kanso-labs/kanso-ui-core/themes`      | `demoThemes`, the seven demo schemes both libraries' Storybooks render, each a `KuiTheme` with a label and a description               |
-| `@kanso-labs/kanso-ui-core/tokens.css`  | The `--kui-*` custom properties at their defaults, the dark colours under `prefers-color-scheme: dark`, as both libraries publish them |
-| `@kanso-labs/kanso-ui-core/tokens.json` | The design tokens themselves, in the W3C Design Tokens format                                                                          |
+| Import                                  | What it is                                                                                                                                                                              |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@kanso-labs/kanso-ui-core`             | `light` and `dark`, every `--kui-*` property at its value in each scheme; `daily`, the same pair in Daily's product colour; `breakpoints`, the window size classes; the `KuiTheme` type |
+| `@kanso-labs/kanso-ui-core/glyphs`      | The path data of the glyphs both libraries draw inside their controls, one `<name>Path` constant each, and the 24-unit `gridSize`                                                       |
+| `@kanso-labs/kanso-ui-core/themes`      | `demoThemes`, the seven demo schemes both libraries' Storybooks render, each a `KuiTheme` with a label and a description                                                                |
+| `@kanso-labs/kanso-ui-core/tokens.css`  | The `--kui-*` custom properties at their defaults, the dark colours and shadows under `prefers-color-scheme: dark`, and the `kui-theme-daily` class, as both libraries publish them     |
+| `@kanso-labs/kanso-ui-core/tokens.json` | The design tokens themselves, in the W3C Design Tokens format                                                                                                                           |
 
 ## Development
 

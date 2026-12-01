@@ -8,9 +8,11 @@ import { dark, light } from './tokens/defaults.ts'
 const AA = 4.5
 
 // `light` is held to exactly the properties tokens.css declares by
-// src/tokens/defaults.test.ts, so it stands for the stylesheet here.
-const COLORS = Object.keys(light).filter((property) =>
-  property.startsWith('--kui-color-'),
+// src/tokens/defaults.test.ts, so it stands for the stylesheet here. The
+// colours and the shadows take a value per scheme.
+const THEMED = Object.keys(light).filter(
+  (property) =>
+    property.startsWith('--kui-color-') || property.startsWith('--kui-shadow-'),
 )
 
 // The spacing steps in the order of the scale, which a scheme stating them
@@ -93,12 +95,32 @@ describe('the demo schemes', () => {
 })
 
 describe.each(Object.entries(demoThemes))('the %s scheme', (_, { theme }) => {
-  // A colour a scheme leaves out falls back to the library's default in the
-  // scheme around it, so the page would draw that role in its light value on
-  // a light device and its dark value on a dark one.
-  it('states every colour', () => {
-    expect(COLORS.length).toBeGreaterThan(0)
-    expect(COLORS.filter((property) => !(property in theme))).toEqual([])
+  // A colour or a shadow a scheme leaves out falls back to the library's
+  // default in the scheme around it, so the page would draw it in its light
+  // value on a light device and its dark value on a dark one.
+  it('states every colour and every shadow', () => {
+    expect(THEMED.length).toBeGreaterThan(0)
+    expect(THEMED.filter((property) => !(property in theme))).toEqual([])
+  })
+
+  // Kanso's text on Kanso's grounds, read off the scheme's own roles: what a
+  // component that has moved to Kanso draws in this scheme.
+  it.each(
+    ['ink', 'ink-muted'].flatMap((text) =>
+      ['paper', 'kanso-surface', 'surface-sunken', 'container'].map(
+        (ground) => [text, ground] as const,
+      ),
+    ),
+  )('draws Kanso %s on %s at AA', (text, ground) => {
+    const colors: Readonly<Partial<Record<string, string>>> = theme
+    const foreground = colors[`--kui-color-${text}`]
+    const background = colors[`--kui-color-${ground}`]
+
+    expect(foreground).toMatch(/^#[\da-f]{6}$/u)
+    expect(background).toMatch(/^#[\da-f]{6}$/u)
+    expect(contrast(foreground ?? '', background ?? '')).toBeGreaterThanOrEqual(
+      AA,
+    )
   })
 
   it('draws its inverse error at AA on its inverse surface', () => {

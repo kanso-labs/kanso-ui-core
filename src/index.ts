@@ -5,5 +5,5 @@
 //
 // The token defaults are generated from src/tokens/design.tokens.json by
 // scripts/build-tokens.mjs, which `build`, `lint` and `test` run first.
-export { breakpoints, dark, light } from './tokens/defaults.ts'
+export { breakpoints, daily, dark, light } from './tokens/defaults.ts'
 export type { KuiTheme } from './tokens/defaults.ts'

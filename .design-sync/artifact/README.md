@@ -40,6 +40,34 @@ merges against. `refs` holds that commit again beside the kanso-ui commit the
 same sync brought into the artifact, which is what kanso-ui's half diffs
 against, and `components` maps each component to its entry in kanso-ui.
 
+## What the artifact lists
+
+The tokens are Kanso's, the design language the base takes its values from, so
+the artifact's lists open with Kanso's own and follow with the Material Design
+roles components read today:
+
+- **Colours**: Kanso's, `kui-color-paper` to `kui-color-scrim`, each a value
+  per scheme (Kanso's `surface` is `kui-color-kanso-surface`); then each
+  Material Design role as a reference to the Kanso colour it takes, such as
+  `{kui-color-paper}` for `kui-color-surface`; then each product's own product
+  roles, `daily-accent` and the rest. A role pointed at another colour in the
+  page comes back as an alias of it; a literal `#rrggbb` or `rgba()` value
+  comes back as that value. The inverse error aliases the other scheme's
+  `critical`, which the artifact cannot say, so it shows the value.
+- **Type**: Material Design's five groups, then Kanso's Voice, Interface and
+  Figures, its `t-hero` to `t-figure-small`.
+- **Spacing, radius, sizing and opacity**: Material Design's steps, then Kanso's
+  under a `kanso-` segment, `kui-spacing-kanso-2xs` and the rest.
+- **Shadows**: `kui-shadow-elevation1` to `5`, then Kanso's three,
+  `kui-shadow-kanso-1` to `3`, each a value per scheme.
+
+A file built before the base moved to Kanso, with the Material Design palette
+tones in it, still pulls cleanly. `toArtifact` builds the old shape exactly from
+an old token file, skipping a step the file does not have yet, such as the icon
+sizes before they were added. So a pull finds only the edits the artifact made.
+The live artifact's file is kanso-ui's from 2026-10-15, and it pulls with no
+change against its base, kanso-ui-core's 20201bd, which `pull` finds itself.
+
 ## The script
 
 - `tokens.mjs build <out.json> --ref main@<sha> --ui <kanso-ui checkout> --ui-ref main@<sha>`
@@ -51,10 +79,17 @@ against, and `components` maps each component to its entry in kanso-ui.
   `notes.json`, then reruns `npm run tokens:build`. It prints what it changed,
   what also changed in the repository since then (`clashes`, where the artifact
   wins), and what has no place in the token file (`unmapped`), such as a colour
-  added in the page or a role pointed at a raw hex value instead of a palette
-  tone. A field the artifact left as it was is the repository's to keep.
-  `--base <sha>` names the commit instead, which a file whose `meta.repo` is not
-  this repository needs.
+  added in the page, or an edit to a Material Design palette tone, which the
+  token file no longer has. A field the artifact left as it was is the
+  repository's to keep. A file whose `meta.repo` is not this repository, such
+  as one kanso-ui wrote before the token half moved here, names no commit of
+  this one. For that file the base is the commit of this repository whose build
+  is closest to it, and `pull` finds it and prints it. It prefers commits up to
+  the file's `meta.synced` date, and takes any commit when none is that old, as
+  for the live file, which kanso-ui wrote before the tokens moved here. It
+  refuses in a shallow clone, and when the closest commit differs from the file
+  in more than 50 fields, since neither leaves a commit it can trust as the
+  base. `--base <sha>` names the commit instead.
 - `tokens.mjs check` proves the two directions agree: a pull of an unedited
   build changes nothing, one edit of every kind lands where it should, and a
   repository edit the artifact never touched survives a pull. Run it after
@@ -65,6 +100,12 @@ against, and `components` maps each component to its entry in kanso-ui.
 Work in a scratch directory outside both repositories, `<dir>` below, with a
 checkout of kanso-labs/kanso-ui beside this one. Read artifact files with the
 Artifact tool's `read` and a `path`; never from a cached copy.
+
+**The sync needs this repository's full history.** A pull reads its base from
+the history, so a shallow clone, as `actions/checkout` and many sandboxes make
+by default, leaves it without one. Clone without `--depth`, or run
+`git fetch --unshallow` first. `pull` refuses a shallow clone rather than take
+the head as its base.
 
 1. **Read the artifact.** `project/design-system.json` and
    `project/tokens.json`. The sha in `tokens.json`'s `meta.ref` is the commit of

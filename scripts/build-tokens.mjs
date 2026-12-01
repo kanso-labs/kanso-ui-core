@@ -6,21 +6,24 @@
 //
 // design.tokens.css is the public override contract both libraries share, and
 // it goes out as `./tokens.css`: every `--kui-*` custom property at its light
-// value on `:root`, and the colours again at their dark value under
-// `prefers-color-scheme: dark`. A consumer rethemes a component by redeclaring
-// one of them, whatever their build tooling. The layout breakpoints are
+// value on `:root`, and the colours and the shadows again at their dark value
+// under `prefers-color-scheme: dark`. A consumer rethemes a component by
+// redeclaring one of them, whatever their build tooling. Each product with a
+// colour of its own (product.* in the source) follows as a class,
+// `.kui-theme-daily`, holding the colours it changes, in each scheme. The layout breakpoints are
 // absent by design, since a media query cannot read a custom property — see
 // the note on layout.breakpoint in design.tokens.json.
 //
 // defaults.ts is the same contract as data, for the main entry: `light` and
 // `dark` map every property to its value in CSS syntax, exactly as the
-// stylesheet declares it, and `KuiTheme` types a map of them. Both are read
+// stylesheet declares it, and `KuiTheme` types a map of them; each product's
+// map, `daily`, is the same pair with its colours in. All are read
 // off the entries the stylesheet is written from, so the type names exactly
 // the properties the stylesheet lists.
 //
 // The generators are kanso-ui's and react-native-kanso-ui's, which each built
-// this contract from the same file until it moved here, and the stylesheet is
-// byte for byte the one kanso-ui published.
+// this contract from the same file until it moved here, and kanso-ui publishes
+// the stylesheet byte for byte as its own.
 //
 // Run directly (`npm run tokens:build`), or import registerFormats and
 // styleDictionaryConfig to drive the same build through Style Dictionary.
@@ -214,35 +217,70 @@ const SCALE_STYLES = [
   'labelSmall',
 ]
 
+// Kanso's own steps of a scale, beside Material Design's: `radii.kanso.xl` is
+// `--kui-radius-kanso-xl`. They keep Kanso's step names under a `kanso-`
+// segment, since several of those names are Material Design steps at another
+// value here (Kanso's xl corner is 20px, the role's 28px).
+/** @param {TransformedToken[]} allTokens @param {string} group @returns {Entry[]} */
+function kansoEntries(allTokens, group) {
+  return allTokens
+    .filter((t) => t.path[0] === group && t.path[1] === 'kanso')
+    .map((t) => [`kanso-${t.path[2]}`, `'${t.$value}'`])
+}
+
 /** @param {TransformedToken[]} allTokens @returns {Entry[]} */
 function radiiEntries(allTokens) {
   const keys = ['none', 'xs', 'sm', 'md', 'lg', 'xl', 'pill', 'circle']
-  return keys.map((key) => [
-    key,
-    `'${byPath(allTokens, 'radii', 'component', key)}'`,
-  ])
+  return [
+    ...keys.map(
+      /** @returns {Entry} */
+      (key) => [key, `'${byPath(allTokens, 'radii', 'component', key)}'`],
+    ),
+    ...kansoEntries(allTokens, 'radii'),
+  ]
 }
 
-// Elevation shadows render as a fixed black in both light and dark schemes
-// — dark mode instead conveys elevation via the surface-container tones in
-// semantic.*, not a shadow-opacity shift. So unlike colors, shadows need no
-// light/dark split.
-/** @param {TransformedToken[]} allTokens @param {string} level @returns {string} */
-function shadowLayersAt(allTokens, level) {
+// A shadow has a value per scheme: Kanso's dark shadows are deeper, and in
+// the dark the surface tones do most of the lifting. Each level's light value
+// sits at shadow.<level> and its dark one at shadow.dark.<level>; Kanso's own
+// three sit under shadow.kanso.light and shadow.kanso.dark.
+/** @param {TransformedToken[]} allTokens @param {...string} path @returns {string} */
+function shadowLayersAt(allTokens, ...path) {
   /** @type {unknown} */
-  const value = byPath(allTokens, 'shadow', level)
+  const value = byPath(allTokens, 'shadow', ...path)
   if (!isShadowLayerArray(value)) {
-    throw new TypeError(`Expected ShadowLayer[] for shadow.${level}`)
+    throw new TypeError(`Expected ShadowLayer[] for shadow.${path.join('.')}`)
   }
   return serializeShadowLayers(value)
 }
 
-/** @param {TransformedToken[]} allTokens @returns {Entry[]} */
-function shadowsEntries(allTokens) {
-  return ['1', '2', '3', '4', '5'].map((level) => [
-    `elevation${level}`,
-    `'${shadowLayersAt(allTokens, level)}'`,
-  ])
+/** @param {TransformedToken[]} allTokens @returns {ThemedEntry[]} */
+function shadowsThemedEntries(allTokens) {
+  const kanso = [
+    ...new Set(
+      allTokens
+        .filter((t) => t.path[0] === 'shadow' && t.path[1] === 'kanso')
+        .map((t) => t.path[3] ?? ''),
+    ),
+  ]
+  return [
+    ...['1', '2', '3', '4', '5'].map(
+      /** @returns {ThemedEntry} */
+      (level) => [
+        `elevation${level}`,
+        shadowLayersAt(allTokens, level),
+        shadowLayersAt(allTokens, 'dark', level),
+      ],
+    ),
+    ...kanso.map(
+      /** @returns {ThemedEntry} */
+      (step) => [
+        `kanso-${step}`,
+        shadowLayersAt(allTokens, 'kanso', 'light', step),
+        shadowLayersAt(allTokens, 'kanso', 'dark', step),
+      ],
+    ),
+  ]
 }
 
 // Flattened from the JSON's three families, control, row and icon, into one
@@ -267,10 +305,13 @@ function sizingEntries(allTokens) {
     'iconLg',
     'iconXl',
   ]
-  return keys.map((key) => [
-    key,
-    `'${byPath(allTokens, 'sizing', 'component', key)}'`,
-  ])
+  return [
+    ...keys.map(
+      /** @returns {Entry} */
+      (key) => [key, `'${byPath(allTokens, 'sizing', 'component', key)}'`],
+    ),
+    ...kansoEntries(allTokens, 'sizing'),
+  ]
 }
 
 /** @param {TransformedToken[]} allTokens @returns {Entry[]} */
@@ -287,17 +328,20 @@ function spacingEntries(allTokens) {
     'xxl',
     'xxxl',
   ]
-  return keys.map((key) => [
-    key,
-    `'${byPath(allTokens, 'spacing', 'component', key)}'`,
-  ])
+  return [
+    ...keys.map(
+      /** @returns {Entry} */
+      (key) => [key, `'${byPath(allTokens, 'spacing', 'component', key)}'`],
+    ),
+    ...kansoEntries(allTokens, 'spacing'),
+  ]
 }
 
 /** @param {TransformedToken[]} allTokens @returns {Entry[]} */
 function typographyEntries(allTokens) {
   /** @type {Entry[]} */
   const entries = []
-  for (const key of ['brand', 'plain', 'mono']) {
+  for (const key of ['brand', 'plain', 'mono', 'voice']) {
     /** @type {unknown} */
     const value = byPath(allTokens, 'typography', 'fontFamily', key)
     if (!isStringArray(value)) {
@@ -308,52 +352,71 @@ function typographyEntries(allTokens) {
       `"${value.map(quoteIfNeeded).join(', ')}"`,
     ])
   }
-  for (const key of ['regular', 'medium', 'bold']) {
+  for (const key of ['light', 'regular', 'medium', 'semibold', 'bold']) {
     entries.push([
       `weight${pascalCase(key)}`,
       `'${byPath(allTokens, 'typography', 'fontWeight', key)}'`,
     ])
   }
-  // A scale style's font and weight alias a typeface role and a weight —
-  // display, headline and title the brand face, body and label the plain
-  // one. The alias stays in the value, so the role's own property is read
-  // first, then the typeface or weight it aliases, then the literal: a
-  // consumer setting `--kui-typography-font-family-brand` changes every style
-  // that uses the brand face.
-  /** @param {string} style @param {string} field @param {string} group @param {string} value @returns {string} */
-  const throughAlias = (style, field, group, value) => {
-    const alias = aliasOf(allTokens, 'typography', 'scale', style, field)
-    if (alias?.[0] !== 'typography' || alias[1] !== group || !alias[2]) {
+  // A style's font and weight alias a typeface role and a weight — display,
+  // headline and title-large the brand face, the other roles the plain one,
+  // and Kanso's styles its voice, plain and mono faces. The alias stays in the
+  // value, so the style's own property is read first, then the typeface or
+  // weight it aliases, then the literal: a consumer setting
+  // `--kui-typography-font-family-brand` changes every style that uses the
+  // brand face.
+  /** @param {string} group @param {string} style @param {string} field @param {string} target @param {string} value @returns {string} */
+  const throughAlias = (group, style, field, target, value) => {
+    const alias = aliasOf(allTokens, 'typography', group, style, field)
+    if (alias?.[0] !== 'typography' || alias[1] !== target || !alias[2]) {
       return value
     }
-    const key = `${group === 'fontFamily' ? 'fontFamily' : 'weight'}${pascalCase(alias[2])}`
+    const key = `${target === 'fontFamily' ? 'fontFamily' : 'weight'}${pascalCase(alias[2])}`
     return `var(${cssVarName('typography', key)}, ${value})`
   }
-  for (const style of SCALE_STYLES) {
+  // Material Design's roles, then Kanso's own styles: `typography.style.tHero`
+  // is `--kui-typography-t-hero-size` and the rest of its properties.
+  const kansoStyles = [
+    ...new Set(
+      allTokens
+        .filter((t) => t.path[0] === 'typography' && t.path[1] === 'style')
+        .map((t) => t.path[2] ?? ''),
+    ),
+  ]
+  /** @type {Array<[string, string]>} */
+  const styles = [
+    ...SCALE_STYLES.map(
+      /** @returns {[string, string]} */ (style) => ['scale', style],
+    ),
+    ...kansoStyles.map(
+      /** @returns {[string, string]} */ (style) => ['style', style],
+    ),
+  ]
+  for (const [group, style] of styles) {
     /** @type {unknown} */
-    const font = byPath(allTokens, 'typography', 'scale', style, 'font')
+    const font = byPath(allTokens, 'typography', group, style, 'font')
     if (!isStringArray(font)) {
       throw new TypeError(
-        `Expected string[] for typography.scale.${style}.font`,
+        `Expected string[] for typography.${group}.${style}.font`,
       )
     }
     const stack = font.map(quoteIfNeeded).join(', ')
     entries.push([
       `${style}Font`,
-      `"${throughAlias(style, 'font', 'fontFamily', stack)}"`,
+      `"${throughAlias(group, style, 'font', 'fontFamily', stack)}"`,
     ])
     for (const field of ['size', 'lineHeight', 'tracking']) {
       entries.push([
         `${style}${pascalCase(field)}`,
-        `'${byPath(allTokens, 'typography', 'scale', style, field)}'`,
+        `'${byPath(allTokens, 'typography', group, style, field)}'`,
       ])
     }
     const weight = String(
-      byPath(allTokens, 'typography', 'scale', style, 'weight'),
+      byPath(allTokens, 'typography', group, style, 'weight'),
     )
     entries.push([
       `${style}Weight`,
-      `'${throughAlias(style, 'weight', 'fontWeight', weight)}'`,
+      `'${throughAlias(group, style, 'weight', 'fontWeight', weight)}'`,
     ])
   }
   return entries
@@ -424,10 +487,13 @@ function stateLayerOpacityEntries(allTokens) {
     'disabledContainer',
     'disabledContent',
   ]
-  return keys.map((key) => [
-    key,
-    `'${byPath(allTokens, 'stateLayerOpacity', key)}'`,
-  ])
+  return [
+    ...keys.map(
+      /** @returns {Entry} */
+      (key) => [key, `'${byPath(allTokens, 'stateLayerOpacity', key)}'`],
+    ),
+    ...kansoEntries(allTokens, 'stateLayerOpacity'),
+  ]
 }
 
 // Window size classes, smallest first — see layout.breakpoint in
@@ -486,6 +552,31 @@ export function registerFormats() {
   })
 }
 
+// A selector's properties at their light value, and the ones that take a
+// value per scheme again at their dark value under `prefers-color-scheme:
+// dark`. `oneValue` holds the declarations of the properties with one value
+// in both, which only `:root` has.
+/** @param {string} selector @param {ThemedEntry[]} themed @param {string[]} [oneValue] @returns {string} */
+function cssBlock(selector, themed, oneValue = []) {
+  const lightLines = sorted([
+    ...themed.map(([name, light]) => `  ${name}: ${light};`),
+    ...oneValue,
+  ])
+  const darkLines = sorted(
+    themed.map(([name, , dark]) => `    ${name}: ${dark};`),
+  )
+  return `${selector} {
+${lightLines.join('\n')}
+}
+
+@media (prefers-color-scheme: dark) {
+  ${selector} {
+${darkLines.join('\n')}
+  }
+}
+`
+}
+
 /** @param {string} group @param {Entry[]} entries @returns {string[]} */
 function cssLines(group, entries) {
   return entries.map(
@@ -501,32 +592,21 @@ function cssLines(group, entries) {
 // everything else in this file really is overridable at runtime.
 /** @param {TransformedToken[]} allTokens @returns {string} */
 function cssSource(allTokens) {
-  const themedEntries = colorThemedEntries(allTokens)
-  const rootLines = [
-    ...themedEntries.map(
-      ([key, light]) => `  ${cssVarName('colors', key)}: ${light};`,
-    ),
+  const oneValue = [
     ...cssLines('typography', typographyEntries(allTokens)),
     ...cssLines('spacing', spacingEntries(allTokens)),
     ...cssLines('radii', radiiEntries(allTokens)),
     ...cssLines('sizing', sizingEntries(allTokens)),
-    ...cssLines('shadows', shadowsEntries(allTokens)),
     ...cssLines('stateLayerOpacity', stateLayerOpacityEntries(allTokens)),
     ...cssLines('motion', motionEntries(allTokens)),
-  ].toSorted((a, b) => a.trim().localeCompare(b.trim()))
-  const darkLines = themedEntries
-    .map(([key, , dark]) => `    ${cssVarName('colors', key)}: ${dark};`)
-    .toSorted((a, b) => a.trim().localeCompare(b.trim()))
-  return `${CSS_BANNER}:root {
-${rootLines.join('\n')}
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-${darkLines.join('\n')}
-  }
-}
-`
+  ]
+  const products = productNames(allTokens).map((product) =>
+    cssBlock(productSelector(product), productEntries(allTokens, product)),
+  )
+  return `${CSS_BANNER}${[
+    cssBlock(':root', themedProperties(allTokens), oneValue),
+    ...products,
+  ].join('\n')}`
 }
 
 // The override contract as a type, a map of the `--kui-*` properties to CSS
@@ -536,6 +616,7 @@ ${darkLines.join('\n')}
 /** @param {TransformedToken[]} allTokens @returns {string} */
 function defaultsSource(allTokens) {
   const properties = themeProperties(allTokens)
+  const products = productNames(allTokens)
   const type = properties
     .map(([name, light, dark]) => {
       const value =
@@ -567,12 +648,16 @@ ${themeBlock(properties, 1)}
 }
 
 /**
- * Every property at its value in the dark scheme: the colours \`tokens.css\`
- * declares under \`prefers-color-scheme: dark\`, over every other property at
- * the one value it has in both.
+ * Every property at its value in the dark scheme: the colours and shadows
+ * \`tokens.css\` declares under \`prefers-color-scheme: dark\`, over every other
+ * property at the one value it has in both.
  */
 const dark: Required<KuiTheme> = {
-${themeBlock(properties, 2)}
+  ...light,
+${themeBlock(
+  properties.filter(([, light, dark]) => light !== dark),
+  2,
+)}
 }
 
 /**
@@ -584,8 +669,33 @@ ${themeBlock(properties, 2)}
 const breakpoints = {
 ${bounds}
 } as const
-
-export { breakpoints, dark, light }
+${products
+  .map(
+    (product) => `
+/**
+ * ${pascalCase(product)}'s theme: every property at its value in each scheme, with
+ * the product roles in ${pascalCase(product)}'s colour and every colour that follows them.
+ * The \`${productSelector(product).slice(1)}\` class in \`tokens.css\` follows the reader's
+ * \`prefers-color-scheme\` only; a page that pins its scheme hands
+ * \`${product}.light\` or \`${product}.dark\` to \`ThemeScope\` for the scheme it pins.
+ */
+const ${product}: {
+  readonly dark: Required<KuiTheme>
+  readonly light: Required<KuiTheme>
+} = {
+  dark: {
+    ...dark,
+${productBlock(productEntries(allTokens, product), 2)}
+  },
+  light: {
+    ...light,
+${productBlock(productEntries(allTokens, product), 1)}
+  },
+}
+`,
+  )
+  .join('')}
+export { breakpoints, ${[...products, 'dark', 'light'].toSorted().join(', ')} }
 export type { KuiTheme }
 `
 }
@@ -603,6 +713,83 @@ async function prettify(filename, source) {
   return code
 }
 
+// A product's own values in one scheme, which its map spreads over the
+// defaults of that scheme.
+/** @param {ThemedEntry[]} own @param {1 | 2} index @returns {string} */
+function productBlock(own, index) {
+  return themeBlock(own, index)
+    .split('\n')
+    .map((line) => `  ${line}`)
+    .join('\n')
+}
+
+// Every colour a product's roles change, at its value under that product, as
+// [name, light, dark]. A colour aliasing a product role, a Material Design
+// role such as `primary` included, follows the product's value of it, so the
+// alias chain is walked again from the source with the product's roles in
+// place of the base's.
+/** @param {TransformedToken[]} allTokens @param {string} product @returns {ThemedEntry[]} */
+function productEntries(allTokens, product) {
+  /** @param {string} theme @returns {Map<string, string>} */
+  const rolesIn = (theme) =>
+    new Map(
+      allTokens
+        .filter(
+          (t) =>
+            t.path[0] === 'product' &&
+            t.path[1] === product &&
+            t.path[2] === theme,
+        )
+        .map((t) => [t.path[3] ?? '', String(t.$value)]),
+    )
+  /** @type {Record<string, Map<string, string>>} */
+  const roles = { dark: rolesIn('dark'), light: rolesIn('light') }
+  /** @param {string} theme @param {string} key @returns {string} */
+  const resolve = (theme, key) => {
+    const replaced = roles[theme]?.get(key)
+    if (replaced !== undefined) return replaced
+    const alias = aliasOf(allTokens, 'semantic', theme, key)
+    return alias?.[0] === 'semantic' && alias[1] && alias[2]
+      ? resolve(alias[1], alias[2])
+      : String(byPath(allTokens, 'semantic', theme, key))
+  }
+  return colorThemedEntries(allTokens).flatMap(([key, light, dark]) => {
+    const [ownLight, ownDark] = [resolve('light', key), resolve('dark', key)]
+    return ownLight === light && ownDark === dark
+      ? []
+      : [
+          /** @type {ThemedEntry} */ ([
+            cssVarName('colors', key),
+            ownLight,
+            ownDark,
+          ]),
+        ]
+  })
+}
+
+// The products with a colour of their own, each a group under product.* that
+// replaces the product roles it names, per scheme.
+/** @param {TransformedToken[]} allTokens @returns {string[]} */
+function productNames(allTokens) {
+  return [
+    ...new Set(
+      allTokens
+        .filter((t) => t.path[0] === 'product')
+        .map((t) => t.path[1] ?? ''),
+    ),
+  ]
+}
+
+/** @param {string} product @returns {string} */
+function productSelector(product) {
+  return `.${CSS_VAR_PREFIX}-theme-${kebabCase(product)}`
+}
+
+/** @param {string[]} lines @returns {string[]} */
+function sorted(lines) {
+  return lines.toSorted((a, b) => a.trim().localeCompare(b.trim()))
+}
+
 /** @param {ThemedEntry[]} properties @param {1 | 2} index @returns {string} */
 function themeBlock(properties, index) {
   return properties
@@ -613,8 +800,24 @@ function themeBlock(properties, index) {
     .join('\n')
 }
 
+// The properties with a value per scheme, the colours and the shadows, as
+// [name, light, dark].
+/** @param {TransformedToken[]} allTokens @returns {ThemedEntry[]} */
+function themedProperties(allTokens) {
+  return [
+    ...colorThemedEntries(allTokens).map(
+      /** @returns {ThemedEntry} */
+      ([key, light, dark]) => [cssVarName('colors', key), light, dark],
+    ),
+    ...shadowsThemedEntries(allTokens).map(
+      /** @returns {ThemedEntry} */
+      ([key, light, dark]) => [cssVarName('shadows', key), light, dark],
+    ),
+  ]
+}
+
 // Every property design.tokens.css declares, with its value in the light scheme
-// and, for a colour, the dark. Read from the same entries cssSource writes, so
+// and, for a colour or a shadow, the dark. Read from the same entries cssSource writes, so
 // the type and the maps below name exactly what that file lists.
 /** @param {TransformedToken[]} allTokens @returns {ThemedEntry[]} */
 function themeProperties(allTokens) {
@@ -624,15 +827,11 @@ function themeProperties(allTokens) {
     ['spacing', spacingEntries(allTokens)],
     ['radii', radiiEntries(allTokens)],
     ['sizing', sizingEntries(allTokens)],
-    ['shadows', shadowsEntries(allTokens)],
     ['stateLayerOpacity', stateLayerOpacityEntries(allTokens)],
     ['motion', motionEntries(allTokens)],
   ]
   return [
-    ...colorThemedEntries(allTokens).map(
-      /** @returns {ThemedEntry} */
-      ([key, light, dark]) => [cssVarName('colors', key), light, dark],
-    ),
+    ...themedProperties(allTokens),
     ...groups.flatMap(([group, entries]) =>
       entries.map(
         /** @returns {ThemedEntry} */
