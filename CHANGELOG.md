@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/kanso-labs/kanso-ui-core/compare/v0.4.1...v0.5.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **tokens:** every colour role moves to Kanso's neutral set (primary becomes ink), shadows change and differ per scheme, the display, headline and title-large type roles take weight 300, the scrim carries its own alpha, and the Material tonal palettes are removed from tokens.json.
+
+### Features
+
+* **tokens:** make Kanso's tokens the base ([#150](https://github.com/kanso-labs/kanso-ui-core/issues/150)) ([62e4d8c](https://github.com/kanso-labs/kanso-ui-core/commit/62e4d8c8cf89c746e808111b339e5b4bd731faf8)), closes [#151](https://github.com/kanso-labs/kanso-ui-core/issues/151)
+
 ## [0.4.1](https://github.com/kanso-labs/kanso-ui-core/compare/v0.4.0...v0.4.1) (2026-12-01)
 
 
