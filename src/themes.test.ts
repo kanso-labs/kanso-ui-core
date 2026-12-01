@@ -8,9 +8,11 @@ import { dark, light } from './tokens/defaults.ts'
 const AA = 4.5
 
 // `light` is held to exactly the properties tokens.css declares by
-// src/tokens/defaults.test.ts, so it stands for the stylesheet here.
-const COLORS = Object.keys(light).filter((property) =>
-  property.startsWith('--kui-color-'),
+// src/tokens/defaults.test.ts, so it stands for the stylesheet here. The
+// colours and the shadows take a value per scheme.
+const THEMED = Object.keys(light).filter(
+  (property) =>
+    property.startsWith('--kui-color-') || property.startsWith('--kui-shadow-'),
 )
 
 // The spacing steps in the order of the scale, which a scheme stating them
@@ -93,12 +95,12 @@ describe('the demo schemes', () => {
 })
 
 describe.each(Object.entries(demoThemes))('the %s scheme', (_, { theme }) => {
-  // A colour a scheme leaves out falls back to the library's default in the
-  // scheme around it, so the page would draw that role in its light value on
-  // a light device and its dark value on a dark one.
-  it('states every colour', () => {
-    expect(COLORS.length).toBeGreaterThan(0)
-    expect(COLORS.filter((property) => !(property in theme))).toEqual([])
+  // A colour or a shadow a scheme leaves out falls back to the library's
+  // default in the scheme around it, so the page would draw it in its light
+  // value on a light device and its dark value on a dark one.
+  it('states every colour and every shadow', () => {
+    expect(THEMED.length).toBeGreaterThan(0)
+    expect(THEMED.filter((property) => !(property in theme))).toEqual([])
   })
 
   it('draws its inverse error at AA on its inverse surface', () => {

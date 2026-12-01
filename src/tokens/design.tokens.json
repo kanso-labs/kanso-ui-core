@@ -1,737 +1,646 @@
 {
-  "$description": "kanso-ui design tokens. Conforms to the Design Tokens Community Group format (https://design-tokens.github.io/community-group/format/): $type/$value, group-level type inheritance, {path} alias references. Color roles, type scale, shape scale, elevation, and state-layer opacities are drawn from a verified tonal-palette color system, not approximations. Generated into StyleX via scripts/build-tokens.mjs (npm run tokens:build) \u2014 see src/tokens/*.stylex.ts. $extensions at the bottom carries the non-token half of the system \u2014 how to consume these tokens, and how UI copy should read \u2014 so that a reader who has only this file still has the whole contract.",
-  "color": {
-    "$type": "color",
-    "$description": "Reference tier \u2014 the full tonal palettes. Not consumed directly by components \u2014 see semantic.light / semantic.dark, the System tier that maps roles onto specific tones. Each chromatic palette (primary/secondary/tertiary/error) holds all 13 standard tone stops; neutral additionally carries the extra surface-container stops (4/6/12/17/20/22/24/87/92/94/96/98/99).",
-    "primary": {
-      "$description": "Brand hue (violet) \u2014 a verified reference baseline seed (#6750a4), used verbatim.",
-      "0": {
-        "$value": "#000000"
-      },
-      "10": {
-        "$value": "#21005d"
-      },
-      "20": {
-        "$value": "#381e72"
-      },
-      "30": {
-        "$value": "#4f378b"
-      },
-      "40": {
-        "$value": "#6750a4"
-      },
-      "50": {
-        "$value": "#7f67be"
-      },
-      "60": {
-        "$value": "#9a82db"
-      },
-      "70": {
-        "$value": "#b69df8"
-      },
-      "80": {
-        "$value": "#d0bcff"
-      },
-      "90": {
-        "$value": "#eaddff"
-      },
-      "95": {
-        "$value": "#f6edff"
-      },
-      "99": {
-        "$value": "#fffbfe"
-      },
-      "100": {
-        "$value": "#ffffff"
-      }
-    },
-    "secondary": {
-      "$description": "A muted, lower-chroma variant of the primary hue family.",
-      "0": {
-        "$value": "#000000"
-      },
-      "10": {
-        "$value": "#1d192b"
-      },
-      "20": {
-        "$value": "#332d41"
-      },
-      "30": {
-        "$value": "#4a4458"
-      },
-      "40": {
-        "$value": "#625b71"
-      },
-      "50": {
-        "$value": "#7a7289"
-      },
-      "60": {
-        "$value": "#958da5"
-      },
-      "70": {
-        "$value": "#b0a7c0"
-      },
-      "80": {
-        "$value": "#ccc2dc"
-      },
-      "90": {
-        "$value": "#e8def8"
-      },
-      "95": {
-        "$value": "#f6edff"
-      },
-      "99": {
-        "$value": "#fffbfe"
-      },
-      "100": {
-        "$value": "#ffffff"
-      }
-    },
-    "tertiary": {
-      "$description": "An accent hue roughly complementary to primary, for contrast/emphasis.",
-      "0": {
-        "$value": "#000000"
-      },
-      "10": {
-        "$value": "#31111d"
-      },
-      "20": {
-        "$value": "#492532"
-      },
-      "30": {
-        "$value": "#633b48"
-      },
-      "40": {
-        "$value": "#7d5260"
-      },
-      "50": {
-        "$value": "#986977"
-      },
-      "60": {
-        "$value": "#b58392"
-      },
-      "70": {
-        "$value": "#d29dac"
-      },
-      "80": {
-        "$value": "#efb8c8"
-      },
-      "90": {
-        "$value": "#ffd8e4"
-      },
-      "95": {
-        "$value": "#ffecf1"
-      },
-      "99": {
-        "$value": "#fffbfa"
-      },
-      "100": {
-        "$value": "#ffffff"
-      }
-    },
-    "error": {
-      "0": {
-        "$value": "#000000"
-      },
-      "10": {
-        "$value": "#410e0b"
-      },
-      "20": {
-        "$value": "#601410"
-      },
-      "30": {
-        "$value": "#8c1d18"
-      },
-      "40": {
-        "$value": "#b3261e"
-      },
-      "50": {
-        "$value": "#dc362e"
-      },
-      "60": {
-        "$value": "#e46962"
-      },
-      "70": {
-        "$value": "#ec928e"
-      },
-      "80": {
-        "$value": "#f2b8b5"
-      },
-      "90": {
-        "$value": "#f9dedc"
-      },
-      "95": {
-        "$value": "#fceeee"
-      },
-      "99": {
-        "$value": "#fffbf9"
-      },
-      "100": {
-        "$value": "#ffffff"
-      }
-    },
-    "neutral": {
-      "$description": "Surfaces, backgrounds, and primary text. The extra stops beyond the standard 13 (4/6/12/17/20/22/24/87/92/94/96/98/99) are what the surface-container roles below draw on.",
-      "0": {
-        "$value": "#000000"
-      },
-      "4": {
-        "$value": "#0f0d13"
-      },
-      "6": {
-        "$value": "#141218"
-      },
-      "10": {
-        "$value": "#1d1b20"
-      },
-      "12": {
-        "$value": "#211f26"
-      },
-      "17": {
-        "$value": "#2b2930"
-      },
-      "20": {
-        "$value": "#322f35"
-      },
-      "22": {
-        "$value": "#36343b"
-      },
-      "24": {
-        "$value": "#3b383e"
-      },
-      "30": {
-        "$value": "#48464c"
-      },
-      "40": {
-        "$value": "#605d64"
-      },
-      "50": {
-        "$value": "#79767d"
-      },
-      "60": {
-        "$value": "#938f96"
-      },
-      "70": {
-        "$value": "#aea9b1"
-      },
-      "80": {
-        "$value": "#cac5cd"
-      },
-      "87": {
-        "$value": "#ded8e1"
-      },
-      "90": {
-        "$value": "#e6e0e9"
-      },
-      "92": {
-        "$value": "#ece6f0"
-      },
-      "94": {
-        "$value": "#f3edf7"
-      },
-      "95": {
-        "$value": "#f5eff7"
-      },
-      "96": {
-        "$value": "#f7f2fa"
-      },
-      "98": {
-        "$value": "#fef7ff"
-      },
-      "99": {
-        "$value": "#fffbff"
-      },
-      "100": {
-        "$value": "#ffffff"
-      }
-    },
-    "neutralVariant": {
-      "$description": "Borders and secondary/muted text \u2014 tinted slightly toward the brand hue.",
-      "0": {
-        "$value": "#000000"
-      },
-      "10": {
-        "$value": "#1d1a22"
-      },
-      "20": {
-        "$value": "#322f37"
-      },
-      "30": {
-        "$value": "#49454f"
-      },
-      "40": {
-        "$value": "#605d66"
-      },
-      "50": {
-        "$value": "#79747e"
-      },
-      "60": {
-        "$value": "#938f99"
-      },
-      "70": {
-        "$value": "#aea9b4"
-      },
-      "80": {
-        "$value": "#cac4d0"
-      },
-      "90": {
-        "$value": "#e7e0ec"
-      },
-      "95": {
-        "$value": "#f5eefa"
-      },
-      "99": {
-        "$value": "#fffbfe"
-      },
-      "100": {
-        "$value": "#ffffff"
-      }
-    },
-    "positive": {
-      "$description": "Custom color \u2014 an app-specific hue outside the core palette: positive/success accent, distinct from secondary/tertiary so it reads unambiguously as 'you're owed'. Generated algorithmically (constant hue/chroma across every tone) from the hue/chroma of the previous hand-authored seed (#1f8f6a), so every stop is a real, verified HCT tone rather than a hand-picked approximation.",
-      "0": {
-        "$value": "#000000"
-      },
-      "10": {
-        "$value": "#002115"
-      },
-      "20": {
-        "$value": "#003827"
-      },
-      "30": {
-        "$value": "#00513a"
-      },
-      "40": {
-        "$value": "#006c4d"
-      },
-      "50": {
-        "$value": "#108763"
-      },
-      "60": {
-        "$value": "#39a27c"
-      },
-      "70": {
-        "$value": "#57bd95"
-      },
-      "80": {
-        "$value": "#74d9af"
-      },
-      "90": {
-        "$value": "#90f6ca"
-      },
-      "95": {
-        "$value": "#bdffdf"
-      },
-      "99": {
-        "$value": "#f4fff7"
-      },
-      "100": {
-        "$value": "#ffffff"
-      }
-    },
-    "negative": {
-      "$description": "Custom color: negative/warning accent \u2014 distinct from the error hue so a debt doesn't read as a validation error. Generated the same way as positive, from the hue/chroma of the previous hand-authored seed (#c45a3a).",
-      "0": {
-        "$value": "#000000"
-      },
-      "10": {
-        "$value": "#3a0a00"
-      },
-      "20": {
-        "$value": "#5f1600"
-      },
-      "30": {
-        "$value": "#81290c"
-      },
-      "40": {
-        "$value": "#a04022"
-      },
-      "50": {
-        "$value": "#c05738"
-      },
-      "60": {
-        "$value": "#e1704e"
-      },
-      "70": {
-        "$value": "#ff8b69"
-      },
-      "80": {
-        "$value": "#ffb59f"
-      },
-      "90": {
-        "$value": "#ffdbd1"
-      },
-      "95": {
-        "$value": "#ffede8"
-      },
-      "99": {
-        "$value": "#fffbff"
-      },
-      "100": {
-        "$value": "#ffffff"
-      }
-    }
-  },
+  "$description": "kanso-ui design tokens. Conforms to the Design Tokens Community Group format (https://design-tokens.github.io/community-group/format/): $type/$value, group-level type inheritance, {path} alias references. Color roles, type scale, shape scale, elevation, and state-layer opacities are the Kanso design language's, carried onto the Material Design roles components read today. Generated into StyleX via scripts/build-tokens.mjs (npm run tokens:build) — see src/tokens/*.stylex.ts. $extensions at the bottom carries the non-token half of the system — how to consume these tokens, and how UI copy should read — so that a reader who has only this file still has the whole contract.",
   "semantic": {
     "$type": "color",
-    "$description": "System tier \u2014 theme-dependent roles. These are the tokens components consume, exported 1:1 as StyleX vars of the same name. positive*/negative* follow the same custom-color formula as error (the same 40/100/90/10 light and 80/20/30/90 dark pattern) so they read as first-class roles, not a bolted-on exception.",
+    "$description": "System tier: the colours, one value per scheme. Kanso's own tokens (paper, ink, the product roles, the spotlight, the status colours and their soft fills) hold the values, converted from the Kanso design system's tokens.json; Kanso's `surface` is `kansoSurface`, since Material Design's `surface` role holds that name. The Material Design roles components read today are aliases of the Kanso token each takes, in the same scheme, apart from `inverseError`, the other scheme's `critical`, and `shadow`, the black every Kanso shadow is drawn in. The product roles default to ink, as the brand has no colour of its own; product.* holds each product's own.",
     "light": {
+      "accent": {
+        "$value": "{semantic.light.ink}"
+      },
+      "accentOnInk": {
+        "$value": "{semantic.light.onInk}"
+      },
+      "accentSoft": {
+        "$value": "{semantic.light.container}"
+      },
       "background": {
-        "$value": "{color.neutral.98}"
+        "$value": "{semantic.light.paper}"
+      },
+      "caution": {
+        "$value": "#b25b00"
+      },
+      "cautionSoft": {
+        "$value": "#ffe7cc"
+      },
+      "cautionStripe": {
+        "$value": "#ffc27a"
+      },
+      "container": {
+        "$value": "#e9e9e9"
+      },
+      "critical": {
+        "$value": "#b3261e"
+      },
+      "criticalSoft": {
+        "$value": "#fcdedc"
+      },
+      "divider": {
+        "$value": "#e3e3e3"
       },
       "error": {
-        "$value": "{color.error.40}"
+        "$value": "{semantic.light.critical}"
       },
       "errorContainer": {
-        "$value": "{color.error.90}"
+        "$value": "{semantic.light.criticalSoft}"
+      },
+      "focusRing": {
+        "$value": "{semantic.light.accent}"
+      },
+      "ink": {
+        "$value": "#1a1a1a"
+      },
+      "inkMuted": {
+        "$value": "#5c5c5c"
       },
       "inverseError": {
-        "$value": "{color.error.80}"
+        "$value": "{semantic.dark.critical}"
       },
       "inverseOnSurface": {
-        "$value": "{color.neutral.95}"
+        "$value": "{semantic.light.onInk}"
       },
       "inversePrimary": {
-        "$value": "{color.primary.80}"
+        "$value": "{semantic.light.accentOnInk}"
       },
       "inverseSurface": {
-        "$value": "{color.neutral.20}"
+        "$value": "{semantic.light.ink}"
+      },
+      "kansoSurface": {
+        "$value": "#ffffff"
       },
       "negative": {
-        "$value": "{color.negative.40}"
+        "$value": "#a63a1f"
       },
       "negativeContainer": {
-        "$value": "{color.negative.90}"
+        "$value": "{semantic.light.negativeSoft}"
+      },
+      "negativeSoft": {
+        "$value": "#fce3dc"
+      },
+      "onAccent": {
+        "$value": "{semantic.light.onInk}"
+      },
+      "onAccentSoft": {
+        "$value": "{semantic.light.ink}"
       },
       "onBackground": {
-        "$value": "{color.neutral.10}"
+        "$value": "{semantic.light.ink}"
+      },
+      "onCautionSoft": {
+        "$value": "#5c2e00"
+      },
+      "onCritical": {
+        "$value": "#ffffff"
+      },
+      "onCriticalSoft": {
+        "$value": "#5f0e0a"
       },
       "onError": {
-        "$value": "{color.error.100}"
+        "$value": "{semantic.light.onCritical}"
       },
       "onErrorContainer": {
-        "$value": "{color.error.10}"
+        "$value": "{semantic.light.onCriticalSoft}"
+      },
+      "onInk": {
+        "$value": "#fafafa"
       },
       "onNegative": {
-        "$value": "{color.negative.100}"
+        "$value": "{semantic.light.paper}"
       },
       "onNegativeContainer": {
-        "$value": "{color.negative.10}"
+        "$value": "{semantic.light.onNegativeSoft}"
+      },
+      "onNegativeSoft": {
+        "$value": "#5a1a0a"
       },
       "onPositive": {
-        "$value": "{color.positive.100}"
+        "$value": "{semantic.light.paper}"
       },
       "onPositiveContainer": {
-        "$value": "{color.positive.10}"
+        "$value": "{semantic.light.onPositiveSoft}"
+      },
+      "onPositiveSoft": {
+        "$value": "#0b3a1b"
       },
       "onPrimary": {
-        "$value": "{color.primary.100}"
+        "$value": "{semantic.light.onAccent}"
       },
       "onPrimaryContainer": {
-        "$value": "{color.primary.10}"
+        "$value": "{semantic.light.onAccentSoft}"
       },
       "onPrimaryFixed": {
-        "$value": "{color.primary.10}"
+        "$value": "{semantic.light.onAccentSoft}"
       },
       "onPrimaryFixedVariant": {
-        "$value": "{color.primary.30}"
+        "$value": "{semantic.light.onAccentSoft}"
       },
       "onSecondary": {
-        "$value": "{color.secondary.100}"
+        "$value": "{semantic.light.onInk}"
       },
       "onSecondaryContainer": {
-        "$value": "{color.secondary.10}"
+        "$value": "{semantic.light.ink}"
       },
       "onSecondaryFixed": {
-        "$value": "{color.secondary.10}"
+        "$value": "{semantic.light.onAccentSoft}"
       },
       "onSecondaryFixedVariant": {
-        "$value": "{color.secondary.30}"
+        "$value": "{semantic.light.onAccentSoft}"
+      },
+      "onSpotlight": {
+        "$value": "#ffffff"
+      },
+      "onSpotlightButton": {
+        "$value": "{semantic.light.ink}"
+      },
+      "onSpotlightMuted": {
+        "$value": "rgba(255, 255, 255, 0.8)"
       },
       "onSurface": {
-        "$value": "{color.neutral.10}"
+        "$value": "{semantic.light.ink}"
       },
       "onSurfaceVariant": {
-        "$value": "{color.neutralVariant.30}"
+        "$value": "{semantic.light.inkMuted}"
       },
       "onTertiary": {
-        "$value": "{color.tertiary.100}"
+        "$value": "{semantic.light.onAccentSoft}"
       },
       "onTertiaryContainer": {
-        "$value": "{color.tertiary.10}"
+        "$value": "{semantic.light.onAccentSoft}"
       },
       "onTertiaryFixed": {
-        "$value": "{color.tertiary.10}"
+        "$value": "{semantic.light.onAccentSoft}"
       },
       "onTertiaryFixedVariant": {
-        "$value": "{color.tertiary.30}"
+        "$value": "{semantic.light.onAccentSoft}"
       },
       "outline": {
-        "$value": "{color.neutralVariant.50}"
+        "$value": "#8a8a8a"
       },
       "outlineVariant": {
-        "$value": "{color.neutralVariant.80}"
+        "$value": "{semantic.light.divider}"
+      },
+      "paper": {
+        "$value": "#fafafa"
       },
       "positive": {
-        "$value": "{color.positive.40}"
+        "$value": "#1e6b35"
       },
       "positiveContainer": {
-        "$value": "{color.positive.90}"
+        "$value": "{semantic.light.positiveSoft}"
+      },
+      "positiveSoft": {
+        "$value": "#ddf2e2"
       },
       "primary": {
-        "$value": "{color.primary.40}"
+        "$value": "{semantic.light.accent}"
       },
       "primaryContainer": {
-        "$value": "{color.primary.90}"
+        "$value": "{semantic.light.accentSoft}"
       },
       "primaryFixed": {
-        "$value": "{color.primary.90}"
+        "$value": "{semantic.light.accentSoft}"
       },
       "primaryFixedDim": {
-        "$value": "{color.primary.80}"
+        "$value": "{semantic.light.accentSoft}"
       },
       "scrim": {
-        "$value": "{color.neutral.0}"
+        "$value": "rgba(0, 0, 0, 0.4)"
       },
       "secondary": {
-        "$value": "{color.secondary.40}"
+        "$value": "{semantic.light.ink}"
       },
       "secondaryContainer": {
-        "$value": "{color.secondary.90}"
+        "$value": "{semantic.light.container}"
       },
       "secondaryFixed": {
-        "$value": "{color.secondary.90}"
+        "$value": "{semantic.light.accentSoft}"
       },
       "secondaryFixedDim": {
-        "$value": "{color.secondary.80}"
+        "$value": "{semantic.light.accentSoft}"
       },
       "shadow": {
-        "$value": "{color.neutral.0}"
+        "$value": "#000000"
+      },
+      "spotlight": {
+        "$value": "{semantic.light.ink}"
+      },
+      "spotlightButton": {
+        "$value": "#fafafa"
+      },
+      "spotlightLine": {
+        "$value": "rgba(255, 255, 255, 0.6)"
+      },
+      "spotlightTonal": {
+        "$value": "rgba(255, 255, 255, 0.16)"
       },
       "surface": {
-        "$value": "{color.neutral.98}"
+        "$value": "{semantic.light.paper}"
       },
       "surfaceBright": {
-        "$value": "{color.neutral.98}"
+        "$value": "{semantic.light.kansoSurface}"
       },
       "surfaceContainer": {
-        "$value": "{color.neutral.94}"
+        "$value": "{semantic.light.kansoSurface}"
       },
       "surfaceContainerHigh": {
-        "$value": "{color.neutral.92}"
+        "$value": "{semantic.light.kansoSurface}"
       },
       "surfaceContainerHighest": {
-        "$value": "{color.neutral.90}"
+        "$value": "{semantic.light.container}"
       },
       "surfaceContainerLow": {
-        "$value": "{color.neutral.96}"
+        "$value": "{semantic.light.kansoSurface}"
       },
       "surfaceContainerLowest": {
-        "$value": "{color.neutral.100}"
+        "$value": "{semantic.light.kansoSurface}"
       },
       "surfaceDim": {
-        "$value": "{color.neutral.87}"
+        "$value": "{semantic.light.container}"
+      },
+      "surfaceSunken": {
+        "$value": "#f0f0f0"
       },
       "surfaceTint": {
-        "$value": "{color.primary.40}"
+        "$value": "{semantic.light.accent}"
       },
       "surfaceVariant": {
-        "$value": "{color.neutralVariant.90}"
+        "$value": "{semantic.light.surfaceSunken}"
       },
       "tertiary": {
-        "$value": "{color.tertiary.40}"
+        "$value": "{semantic.light.accentSoft}"
       },
       "tertiaryContainer": {
-        "$value": "{color.tertiary.90}"
+        "$value": "{semantic.light.accentSoft}"
       },
       "tertiaryFixed": {
-        "$value": "{color.tertiary.90}"
+        "$value": "{semantic.light.accentSoft}"
       },
       "tertiaryFixedDim": {
-        "$value": "{color.tertiary.80}"
+        "$value": "{semantic.light.accentSoft}"
       }
     },
     "dark": {
+      "accent": {
+        "$value": "{semantic.dark.ink}"
+      },
+      "accentOnInk": {
+        "$value": "{semantic.dark.onInk}"
+      },
+      "accentSoft": {
+        "$value": "{semantic.dark.container}"
+      },
       "background": {
-        "$value": "{color.neutral.6}"
+        "$value": "{semantic.dark.paper}"
+      },
+      "caution": {
+        "$value": "#ffb870"
+      },
+      "cautionSoft": {
+        "$value": "#4a2a00"
+      },
+      "cautionStripe": {
+        "$value": "#7a4600"
+      },
+      "container": {
+        "$value": "#2b2b2b"
+      },
+      "critical": {
+        "$value": "#f2b8b5"
+      },
+      "criticalSoft": {
+        "$value": "#4d1512"
+      },
+      "divider": {
+        "$value": "#333333"
       },
       "error": {
-        "$value": "{color.error.80}"
+        "$value": "{semantic.dark.critical}"
       },
       "errorContainer": {
-        "$value": "{color.error.30}"
+        "$value": "{semantic.dark.criticalSoft}"
+      },
+      "focusRing": {
+        "$value": "{semantic.dark.accent}"
+      },
+      "ink": {
+        "$value": "#ececec"
+      },
+      "inkMuted": {
+        "$value": "#b3b3b3"
       },
       "inverseError": {
-        "$value": "{color.error.40}"
+        "$value": "{semantic.light.critical}"
       },
       "inverseOnSurface": {
-        "$value": "{color.neutral.20}"
+        "$value": "{semantic.dark.onInk}"
       },
       "inversePrimary": {
-        "$value": "{color.primary.40}"
+        "$value": "{semantic.dark.accentOnInk}"
       },
       "inverseSurface": {
-        "$value": "{color.neutral.90}"
+        "$value": "{semantic.dark.ink}"
+      },
+      "kansoSurface": {
+        "$value": "#1c1c1c"
       },
       "negative": {
-        "$value": "{color.negative.80}"
+        "$value": "#ffb4a1"
       },
       "negativeContainer": {
-        "$value": "{color.negative.30}"
+        "$value": "{semantic.dark.negativeSoft}"
+      },
+      "negativeSoft": {
+        "$value": "#4a1a10"
+      },
+      "onAccent": {
+        "$value": "{semantic.dark.onInk}"
+      },
+      "onAccentSoft": {
+        "$value": "{semantic.dark.ink}"
       },
       "onBackground": {
-        "$value": "{color.neutral.90}"
+        "$value": "{semantic.dark.ink}"
+      },
+      "onCautionSoft": {
+        "$value": "#ffddb3"
+      },
+      "onCritical": {
+        "$value": "#601410"
+      },
+      "onCriticalSoft": {
+        "$value": "#ffdad6"
       },
       "onError": {
-        "$value": "{color.error.20}"
+        "$value": "{semantic.dark.onCritical}"
       },
       "onErrorContainer": {
-        "$value": "{color.error.90}"
+        "$value": "{semantic.dark.onCriticalSoft}"
+      },
+      "onInk": {
+        "$value": "#121212"
       },
       "onNegative": {
-        "$value": "{color.negative.20}"
+        "$value": "{semantic.dark.paper}"
       },
       "onNegativeContainer": {
-        "$value": "{color.negative.90}"
+        "$value": "{semantic.dark.onNegativeSoft}"
+      },
+      "onNegativeSoft": {
+        "$value": "#ffdad0"
       },
       "onPositive": {
-        "$value": "{color.positive.20}"
+        "$value": "{semantic.dark.paper}"
       },
       "onPositiveContainer": {
-        "$value": "{color.positive.90}"
+        "$value": "{semantic.dark.onPositiveSoft}"
+      },
+      "onPositiveSoft": {
+        "$value": "#c6f2d2"
       },
       "onPrimary": {
-        "$value": "{color.primary.20}"
+        "$value": "{semantic.dark.onAccent}"
       },
       "onPrimaryContainer": {
-        "$value": "{color.primary.90}"
+        "$value": "{semantic.dark.onAccentSoft}"
       },
       "onPrimaryFixed": {
-        "$value": "{color.primary.10}"
+        "$value": "{semantic.dark.onAccentSoft}"
       },
       "onPrimaryFixedVariant": {
-        "$value": "{color.primary.30}"
+        "$value": "{semantic.dark.onAccentSoft}"
       },
       "onSecondary": {
-        "$value": "{color.secondary.20}"
+        "$value": "{semantic.dark.onInk}"
       },
       "onSecondaryContainer": {
-        "$value": "{color.secondary.90}"
+        "$value": "{semantic.dark.ink}"
       },
       "onSecondaryFixed": {
-        "$value": "{color.secondary.10}"
+        "$value": "{semantic.dark.onAccentSoft}"
       },
       "onSecondaryFixedVariant": {
-        "$value": "{color.secondary.30}"
+        "$value": "{semantic.dark.onAccentSoft}"
+      },
+      "onSpotlight": {
+        "$value": "#ffffff"
+      },
+      "onSpotlightButton": {
+        "$value": "#1a1a1a"
+      },
+      "onSpotlightMuted": {
+        "$value": "rgba(255, 255, 255, 0.8)"
       },
       "onSurface": {
-        "$value": "{color.neutral.90}"
+        "$value": "{semantic.dark.ink}"
       },
       "onSurfaceVariant": {
-        "$value": "{color.neutralVariant.80}"
+        "$value": "{semantic.dark.inkMuted}"
       },
       "onTertiary": {
-        "$value": "{color.tertiary.20}"
+        "$value": "{semantic.dark.onAccentSoft}"
       },
       "onTertiaryContainer": {
-        "$value": "{color.tertiary.90}"
+        "$value": "{semantic.dark.onAccentSoft}"
       },
       "onTertiaryFixed": {
-        "$value": "{color.tertiary.10}"
+        "$value": "{semantic.dark.onAccentSoft}"
       },
       "onTertiaryFixedVariant": {
-        "$value": "{color.tertiary.30}"
+        "$value": "{semantic.dark.onAccentSoft}"
       },
       "outline": {
-        "$value": "{color.neutralVariant.60}"
+        "$value": "#8c8c8c"
       },
       "outlineVariant": {
-        "$value": "{color.neutralVariant.30}"
+        "$value": "{semantic.dark.divider}"
+      },
+      "paper": {
+        "$value": "#121212"
       },
       "positive": {
-        "$value": "{color.positive.80}"
+        "$value": "#7bd99a"
       },
       "positiveContainer": {
-        "$value": "{color.positive.30}"
+        "$value": "{semantic.dark.positiveSoft}"
+      },
+      "positiveSoft": {
+        "$value": "#123a20"
       },
       "primary": {
-        "$value": "{color.primary.80}"
+        "$value": "{semantic.dark.accent}"
       },
       "primaryContainer": {
-        "$value": "{color.primary.30}"
+        "$value": "{semantic.dark.accentSoft}"
       },
       "primaryFixed": {
-        "$value": "{color.primary.90}"
+        "$value": "{semantic.dark.accentSoft}"
       },
       "primaryFixedDim": {
-        "$value": "{color.primary.80}"
+        "$value": "{semantic.dark.accentSoft}"
       },
       "scrim": {
-        "$value": "{color.neutral.0}"
+        "$value": "rgba(0, 0, 0, 0.6)"
       },
       "secondary": {
-        "$value": "{color.secondary.80}"
+        "$value": "{semantic.dark.ink}"
       },
       "secondaryContainer": {
-        "$value": "{color.secondary.30}"
+        "$value": "{semantic.dark.container}"
       },
       "secondaryFixed": {
-        "$value": "{color.secondary.90}"
+        "$value": "{semantic.dark.accentSoft}"
       },
       "secondaryFixedDim": {
-        "$value": "{color.secondary.80}"
+        "$value": "{semantic.dark.accentSoft}"
       },
       "shadow": {
-        "$value": "{color.neutral.0}"
+        "$value": "#000000"
+      },
+      "spotlight": {
+        "$value": "{semantic.dark.container}"
+      },
+      "spotlightButton": {
+        "$value": "#ffffff"
+      },
+      "spotlightLine": {
+        "$value": "rgba(255, 255, 255, 0.6)"
+      },
+      "spotlightTonal": {
+        "$value": "rgba(255, 255, 255, 0.14)"
       },
       "surface": {
-        "$value": "{color.neutral.6}"
+        "$value": "{semantic.dark.paper}"
       },
       "surfaceBright": {
-        "$value": "{color.neutral.24}"
+        "$value": "{semantic.dark.kansoSurface}"
       },
       "surfaceContainer": {
-        "$value": "{color.neutral.12}"
+        "$value": "{semantic.dark.kansoSurface}"
       },
       "surfaceContainerHigh": {
-        "$value": "{color.neutral.17}"
+        "$value": "{semantic.dark.kansoSurface}"
       },
       "surfaceContainerHighest": {
-        "$value": "{color.neutral.22}"
+        "$value": "{semantic.dark.container}"
       },
       "surfaceContainerLow": {
-        "$value": "{color.neutral.10}"
+        "$value": "{semantic.dark.kansoSurface}"
       },
       "surfaceContainerLowest": {
-        "$value": "{color.neutral.4}"
+        "$value": "{semantic.dark.kansoSurface}"
       },
       "surfaceDim": {
-        "$value": "{color.neutral.6}"
+        "$value": "{semantic.dark.container}"
+      },
+      "surfaceSunken": {
+        "$value": "#262626"
       },
       "surfaceTint": {
-        "$value": "{color.primary.80}"
+        "$value": "{semantic.dark.accent}"
       },
       "surfaceVariant": {
-        "$value": "{color.neutralVariant.30}"
+        "$value": "{semantic.dark.surfaceSunken}"
       },
       "tertiary": {
-        "$value": "{color.tertiary.80}"
+        "$value": "{semantic.dark.accentSoft}"
       },
       "tertiaryContainer": {
-        "$value": "{color.tertiary.30}"
+        "$value": "{semantic.dark.accentSoft}"
       },
       "tertiaryFixed": {
-        "$value": "{color.tertiary.90}"
+        "$value": "{semantic.dark.accentSoft}"
       },
       "tertiaryFixedDim": {
-        "$value": "{color.tertiary.80}"
+        "$value": "{semantic.dark.accentSoft}"
+      }
+    }
+  },
+  "product": {
+    "$type": "color",
+    "$description": "Each product's own fill for the product roles in semantic.*: the roles it replaces, per scheme, and nothing else. Every colour aliasing one of them, the Material Design roles included, follows it.",
+    "daily": {
+      "$description": "Daily: ai (藍), an indigo, as the Kanso design system sets it.",
+      "light": {
+        "accent": {
+          "$value": "#2e46c0"
+        },
+        "onAccent": {
+          "$value": "#ffffff"
+        },
+        "accentSoft": {
+          "$value": "#e4e8fb"
+        },
+        "onAccentSoft": {
+          "$value": "#1f2f86"
+        },
+        "accentOnInk": {
+          "$value": "#9fb0ff"
+        },
+        "spotlight": {
+          "$value": "#2e46c0"
+        },
+        "onSpotlight": {
+          "$value": "#ffffff"
+        },
+        "onSpotlightMuted": {
+          "$value": "rgba(255, 255, 255, 0.8)"
+        },
+        "spotlightButton": {
+          "$value": "#fafafa"
+        },
+        "onSpotlightButton": {
+          "$value": "#1f2f86"
+        },
+        "spotlightTonal": {
+          "$value": "rgba(255, 255, 255, 0.16)"
+        },
+        "spotlightLine": {
+          "$value": "rgba(255, 255, 255, 0.6)"
+        }
+      },
+      "dark": {
+        "accent": {
+          "$value": "#9fb0ff"
+        },
+        "onAccent": {
+          "$value": "#0e1a5c"
+        },
+        "accentSoft": {
+          "$value": "#25306b"
+        },
+        "onAccentSoft": {
+          "$value": "#dde3ff"
+        },
+        "accentOnInk": {
+          "$value": "#2e46c0"
+        },
+        "spotlight": {
+          "$value": "#283c9f"
+        },
+        "onSpotlight": {
+          "$value": "#ffffff"
+        },
+        "onSpotlightMuted": {
+          "$value": "rgba(255, 255, 255, 0.8)"
+        },
+        "spotlightButton": {
+          "$value": "#ffffff"
+        },
+        "onSpotlightButton": {
+          "$value": "#1f2f86"
+        },
+        "spotlightTonal": {
+          "$value": "rgba(255, 255, 255, 0.14)"
+        },
+        "spotlightLine": {
+          "$value": "rgba(255, 255, 255, 0.6)"
+        }
       }
     }
   },
   "typography": {
     "fontFamily": {
       "$type": "fontFamily",
-      "$description": "Two typeface roles: 'brand' (expressive, used by display/headline/title) and 'plain' (neutral, used by body/label). 'mono' is a kanso-specific extension for numeric/code display, outside the base scale.",
+      "$description": "Typeface roles. 'brand' sets the display, headline and title-large roles and 'plain' the rest; 'mono' sets numbers and code. 'voice' is Kanso's serif, set light, which its own voice styles in typography.style use; it holds brand's face.",
       "brand": {
         "$value": ["Roboto Serif", "Iowan Old Style", "Georgia", "serif"]
       },
@@ -753,22 +662,31 @@
           "Roboto",
           "sans-serif"
         ]
+      },
+      "voice": {
+        "$value": ["Roboto Serif", "Iowan Old Style", "Georgia", "serif"]
       }
     },
     "fontWeight": {
       "$type": "fontWeight",
-      "bold": {
-        "$value": 700
+      "light": {
+        "$value": 300
+      },
+      "regular": {
+        "$value": 400
       },
       "medium": {
         "$value": 500
       },
-      "regular": {
-        "$value": 400
+      "semibold": {
+        "$value": 600
+      },
+      "bold": {
+        "$value": 700
       }
     },
     "scale": {
-      "$description": "The full 15-style type scale \u2014 display/headline/title/body/label, each in large/medium/small. Sizes are px, converted from a verified rem-based scale at a 16px root. `font` names which typeface role (brand/plain) each style uses.",
+      "$description": "The 15 Material Design type roles components read today. Display, headline and title-large take Kanso's voice, Roboto Serif at weight 300, at their own sizes; the rest stay in Roboto Flex. `font` names the typeface role each uses.",
       "displayLarge": {
         "font": {
           "$value": "{typography.fontFamily.brand}"
@@ -786,7 +704,7 @@
           "$value": "-0.25px"
         },
         "weight": {
-          "$value": "{typography.fontWeight.regular}"
+          "$value": "{typography.fontWeight.light}"
         }
       },
       "displayMedium": {
@@ -806,7 +724,7 @@
           "$value": "0px"
         },
         "weight": {
-          "$value": "{typography.fontWeight.regular}"
+          "$value": "{typography.fontWeight.light}"
         }
       },
       "displaySmall": {
@@ -826,7 +744,7 @@
           "$value": "0px"
         },
         "weight": {
-          "$value": "{typography.fontWeight.regular}"
+          "$value": "{typography.fontWeight.light}"
         }
       },
       "headlineLarge": {
@@ -846,7 +764,7 @@
           "$value": "0px"
         },
         "weight": {
-          "$value": "{typography.fontWeight.regular}"
+          "$value": "{typography.fontWeight.light}"
         }
       },
       "headlineMedium": {
@@ -866,7 +784,7 @@
           "$value": "0px"
         },
         "weight": {
-          "$value": "{typography.fontWeight.regular}"
+          "$value": "{typography.fontWeight.light}"
         }
       },
       "headlineSmall": {
@@ -886,7 +804,7 @@
           "$value": "0px"
         },
         "weight": {
-          "$value": "{typography.fontWeight.regular}"
+          "$value": "{typography.fontWeight.light}"
         }
       },
       "titleLarge": {
@@ -906,7 +824,7 @@
           "$value": "0px"
         },
         "weight": {
-          "$value": "{typography.fontWeight.regular}"
+          "$value": "{typography.fontWeight.light}"
         }
       },
       "titleMedium": {
@@ -1069,11 +987,314 @@
           "$value": "{typography.fontWeight.medium}"
         }
       }
+    },
+    "style": {
+      "$description": "Kanso's own type styles, named as it names them (`t-hero` is tHero). `font` names the face: voice for the serif titles, plain for the interface, mono for figures, which are set with tabular numbers.",
+      "tHero": {
+        "font": {
+          "$value": "{typography.fontFamily.voice}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "52px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "58px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "-0.78px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.light}"
+        }
+      },
+      "tDisplay": {
+        "font": {
+          "$value": "{typography.fontFamily.voice}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "44px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "52px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "-0.66px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.light}"
+        }
+      },
+      "tHeadline": {
+        "font": {
+          "$value": "{typography.fontFamily.voice}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "34px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "40px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "-0.34px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.light}"
+        }
+      },
+      "tTitle": {
+        "font": {
+          "$value": "{typography.fontFamily.voice}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "32px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "38px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.light}"
+        }
+      },
+      "tSection": {
+        "font": {
+          "$value": "{typography.fontFamily.voice}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "22px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "28px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.light}"
+        }
+      },
+      "tBodyLarge": {
+        "font": {
+          "$value": "{typography.fontFamily.plain}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "17px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "26px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.regular}"
+        }
+      },
+      "tBodyStrong": {
+        "font": {
+          "$value": "{typography.fontFamily.plain}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "16px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "22px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.medium}"
+        }
+      },
+      "tBody": {
+        "font": {
+          "$value": "{typography.fontFamily.plain}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "15px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "20px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.regular}"
+        }
+      },
+      "tBodySmall": {
+        "font": {
+          "$value": "{typography.fontFamily.plain}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "14px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "20px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.regular}"
+        }
+      },
+      "tLabelStrong": {
+        "font": {
+          "$value": "{typography.fontFamily.plain}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "15px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "20px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.semibold}"
+        }
+      },
+      "tLabel": {
+        "font": {
+          "$value": "{typography.fontFamily.plain}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "13px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "18px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.medium}"
+        }
+      },
+      "tCaption": {
+        "font": {
+          "$value": "{typography.fontFamily.plain}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "12px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "16px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.medium}"
+        }
+      },
+      "tFigureLarge": {
+        "font": {
+          "$value": "{typography.fontFamily.mono}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "24px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "30px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.medium}"
+        }
+      },
+      "tFigure": {
+        "font": {
+          "$value": "{typography.fontFamily.mono}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "15px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "20px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.medium}"
+        }
+      },
+      "tFigureSmall": {
+        "font": {
+          "$value": "{typography.fontFamily.mono}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "13px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "18px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "0px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.medium}"
+        }
+      }
     }
   },
   "spacing": {
     "$type": "dimension",
-    "$description": "kanso-specific \u2014 not derived from an external spacing scale, a general 4px-grid principle, with 6px and 20px as steps between steps for the metrics Material Design gives there.",
+    "$description": "kanso-specific — not derived from an external spacing scale, a general 4px-grid principle, with 6px and 20px as steps between steps for the metrics Material Design gives there.",
     "primitive": {
       "2": {
         "$value": "2px"
@@ -1147,6 +1368,39 @@
       "xxxl": {
         "$value": "{spacing.primitive.40}"
       }
+    },
+    "kanso": {
+      "$description": "Kanso's spacing, a 4px grid: every gap and inset is one of these steps.",
+      "2xs": {
+        "$value": "{spacing.primitive.2}"
+      },
+      "xs": {
+        "$value": "{spacing.primitive.4}"
+      },
+      "sm": {
+        "$value": "{spacing.primitive.8}"
+      },
+      "md": {
+        "$value": "{spacing.primitive.12}"
+      },
+      "lg": {
+        "$value": "{spacing.primitive.16}"
+      },
+      "xl": {
+        "$value": "{spacing.primitive.20}"
+      },
+      "2xl": {
+        "$value": "{spacing.primitive.24}"
+      },
+      "3xl": {
+        "$value": "{spacing.primitive.32}"
+      },
+      "4xl": {
+        "$value": "{spacing.primitive.40}"
+      },
+      "5xl": {
+        "$value": "{spacing.primitive.56}"
+      }
     }
   },
   "radii": {
@@ -1168,8 +1422,17 @@
       "16": {
         "$value": "16px"
       },
+      "20": {
+        "$value": "20px"
+      },
+      "24": {
+        "$value": "24px"
+      },
       "28": {
         "$value": "28px"
+      },
+      "999": {
+        "$value": "999px"
       },
       "9999": {
         "$value": "9999px"
@@ -1200,6 +1463,33 @@
       "circle": {
         "$value": "{radii.primitive.9999}"
       }
+    },
+    "kanso": {
+      "$description": "Kanso's corners: what you press is a pill, what holds content has a clear corner, and the larger the container, the larger the corner.",
+      "xs": {
+        "$value": "{radii.primitive.4}"
+      },
+      "sm": {
+        "$value": "{radii.primitive.8}"
+      },
+      "md": {
+        "$value": "{radii.primitive.12}"
+      },
+      "lg": {
+        "$value": "{radii.primitive.16}"
+      },
+      "xl": {
+        "$value": "{radii.primitive.20}"
+      },
+      "2xl": {
+        "$value": "{radii.primitive.24}"
+      },
+      "3xl": {
+        "$value": "{radii.primitive.28}"
+      },
+      "pill": {
+        "$value": "{radii.primitive.999}"
+      }
     }
   },
   "sizing": {
@@ -1218,17 +1508,29 @@
       "24": {
         "$value": "24px"
       },
+      "28": {
+        "$value": "28px"
+      },
       "32": {
         "$value": "32px"
       },
+      "36": {
+        "$value": "36px"
+      },
       "40": {
         "$value": "40px"
+      },
+      "44": {
+        "$value": "44px"
       },
       "48": {
         "$value": "48px"
       },
       "56": {
         "$value": "56px"
+      },
+      "60": {
+        "$value": "60px"
       },
       "72": {
         "$value": "72px"
@@ -1289,13 +1591,55 @@
       "iconXl": {
         "$value": "{sizing.primitive.40}"
       }
+    },
+    "kanso": {
+      "$description": "Kanso's control and row heights, icons and avatars. A touch target is never under 48px on phones, or 32px on the web.",
+      "controlSm": {
+        "$value": "{sizing.primitive.32}"
+      },
+      "controlMd": {
+        "$value": "{sizing.primitive.40}"
+      },
+      "controlLg": {
+        "$value": "{sizing.primitive.48}"
+      },
+      "controlXl": {
+        "$value": "{sizing.primitive.56}"
+      },
+      "rowCompact": {
+        "$value": "{sizing.primitive.44}"
+      },
+      "row": {
+        "$value": "{sizing.primitive.60}"
+      },
+      "iconSm": {
+        "$value": "{sizing.primitive.16}"
+      },
+      "iconMd": {
+        "$value": "{sizing.primitive.20}"
+      },
+      "iconLg": {
+        "$value": "{sizing.primitive.24}"
+      },
+      "iconXl": {
+        "$value": "{sizing.primitive.40}"
+      },
+      "avatarSm": {
+        "$value": "{sizing.primitive.28}"
+      },
+      "avatarMd": {
+        "$value": "{sizing.primitive.36}"
+      },
+      "avatarLg": {
+        "$value": "{sizing.primitive.56}"
+      }
     }
   },
   "layout": {
     "$type": "dimension",
-    "$description": "Window size classes, as the lower bound of each class. Published because a consuming app has to line its own media queries up with the library's, and it can only do that if the thresholds are part of the contract rather than a number each component picked for itself. A breakpoint chosen because a particular piece of content stops fitting is not one of these and belongs at its call site \u2014 see the NARROW constant in index.stories.tsx for that case.",
+    "$description": "Window size classes, as the lower bound of each class. Published because a consuming app has to line its own media queries up with the library's, and it can only do that if the thresholds are part of the contract rather than a number each component picked for itself. A breakpoint chosen because a particular piece of content stops fitting is not one of these and belongs at its call site — see the NARROW constant in index.stories.tsx for that case.",
     "breakpoint": {
-      "$description": "Unlike every other group in this file these are NOT generated as CSS custom properties: a media query condition cannot read var(), so `@media (width >= var(--kui-layout-breakpoint-medium))` is invalid CSS, and a breakpoint held in a custom property would be unusable in the one place it exists to be used. They are emitted instead as stylex.defineConsts() \u2014 inlined by the compiler \u2014 which is also why they are absent from design.tokens.css and so are not part of the runtime override contract. See `breakpoints` and `media` in design.tokens.stylex.ts. compact gets no query of its own: it is the unprefixed base every style starts from, and `width >= 0px` is always true.",
+      "$description": "Unlike every other group in this file these are NOT generated as CSS custom properties: a media query condition cannot read var(), so `@media (width >= var(--kui-layout-breakpoint-medium))` is invalid CSS, and a breakpoint held in a custom property would be unusable in the one place it exists to be used. They are emitted instead as stylex.defineConsts() — inlined by the compiler — which is also why they are absent from design.tokens.css and so are not part of the runtime override contract. See `breakpoints` and `media` in design.tokens.stylex.ts. compact gets no query of its own: it is the unprefixed base every style starts from, and `width >= 0px` is always true.",
       "compact": {
         "$value": "0px"
       },
@@ -1315,7 +1659,7 @@
   },
   "elevation": {
     "$type": "number",
-    "$description": "Elevation levels, expressed in dp. Informational \u2014 see shadow.* below for the actual box-shadow each level renders as.",
+    "$description": "Elevation levels, expressed in dp. Informational — see shadow.* below for the actual box-shadow each level renders as.",
     "level0": {
       "$value": 0
     },
@@ -1337,101 +1681,136 @@
   },
   "shadow": {
     "$type": "shadow",
-    "$description": "Elevation shadows are theme-invariant (always rendered in a fixed black \u2014 elevation is instead conveyed in dark mode via the surface-container tones above). Two-layer key+ambient formula, with verified per-level offset/blur/spread. No level0 entry \u2014 level0 renders no shadow.",
+    "$description": "Elevation, one shadow per level and scheme. Kanso has three shadows, kanso.light and kanso.dark: level 1 takes its shadow-1, level 2 its shadow-2, and levels 3 to 5 its shadow-3. The light level sits at the group's top, 1 to 5, and the dark one under dark. Dark shadows are deeper, and the surface tones do most of the lifting there. No level0 entry: level0 renders no shadow.",
     "1": {
-      "$value": [
-        {
-          "color": "rgba(0, 0, 0, 0.3)",
-          "offsetX": "0px",
-          "offsetY": "1px",
-          "blur": "2px",
-          "spread": "0px"
-        },
-        {
-          "color": "rgba(0, 0, 0, 0.15)",
-          "offsetX": "0px",
-          "offsetY": "1px",
-          "blur": "3px",
-          "spread": "1px"
-        }
-      ]
+      "$value": "{shadow.kanso.light.1}"
     },
     "2": {
-      "$value": [
-        {
-          "color": "rgba(0, 0, 0, 0.3)",
-          "offsetX": "0px",
-          "offsetY": "1px",
-          "blur": "2px",
-          "spread": "0px"
-        },
-        {
-          "color": "rgba(0, 0, 0, 0.15)",
-          "offsetX": "0px",
-          "offsetY": "2px",
-          "blur": "6px",
-          "spread": "2px"
-        }
-      ]
+      "$value": "{shadow.kanso.light.2}"
     },
     "3": {
-      "$value": [
-        {
-          "color": "rgba(0, 0, 0, 0.3)",
-          "offsetX": "0px",
-          "offsetY": "1px",
-          "blur": "3px",
-          "spread": "0px"
-        },
-        {
-          "color": "rgba(0, 0, 0, 0.15)",
-          "offsetX": "0px",
-          "offsetY": "4px",
-          "blur": "8px",
-          "spread": "3px"
-        }
-      ]
+      "$value": "{shadow.kanso.light.3}"
     },
     "4": {
-      "$value": [
-        {
-          "color": "rgba(0, 0, 0, 0.3)",
-          "offsetX": "0px",
-          "offsetY": "2px",
-          "blur": "3px",
-          "spread": "0px"
-        },
-        {
-          "color": "rgba(0, 0, 0, 0.15)",
-          "offsetX": "0px",
-          "offsetY": "6px",
-          "blur": "10px",
-          "spread": "4px"
-        }
-      ]
+      "$value": "{shadow.kanso.light.3}"
     },
     "5": {
-      "$value": [
-        {
-          "color": "rgba(0, 0, 0, 0.3)",
-          "offsetX": "0px",
-          "offsetY": "4px",
-          "blur": "4px",
-          "spread": "0px"
+      "$value": "{shadow.kanso.light.3}"
+    },
+    "dark": {
+      "1": {
+        "$value": "{shadow.kanso.dark.1}"
+      },
+      "2": {
+        "$value": "{shadow.kanso.dark.2}"
+      },
+      "3": {
+        "$value": "{shadow.kanso.dark.3}"
+      },
+      "4": {
+        "$value": "{shadow.kanso.dark.3}"
+      },
+      "5": {
+        "$value": "{shadow.kanso.dark.3}"
+      }
+    },
+    "kanso": {
+      "light": {
+        "1": {
+          "$value": [
+            {
+              "color": "rgba(0, 0, 0, 0.06)",
+              "offsetX": "0px",
+              "offsetY": "1px",
+              "blur": "2px",
+              "spread": "0px"
+            },
+            {
+              "color": "rgba(0, 0, 0, 0.04)",
+              "offsetX": "0px",
+              "offsetY": "2px",
+              "blur": "8px",
+              "spread": "0px"
+            }
+          ]
         },
-        {
-          "color": "rgba(0, 0, 0, 0.15)",
-          "offsetX": "0px",
-          "offsetY": "8px",
-          "blur": "12px",
-          "spread": "6px"
+        "2": {
+          "$value": [
+            {
+              "color": "rgba(0, 0, 0, 0.08)",
+              "offsetX": "0px",
+              "offsetY": "2px",
+              "blur": "6px",
+              "spread": "0px"
+            },
+            {
+              "color": "rgba(0, 0, 0, 0.1)",
+              "offsetX": "0px",
+              "offsetY": "8px",
+              "blur": "20px",
+              "spread": "0px"
+            }
+          ]
+        },
+        "3": {
+          "$value": [
+            {
+              "color": "rgba(0, 0, 0, 0.12)",
+              "offsetX": "0px",
+              "offsetY": "8px",
+              "blur": "24px",
+              "spread": "0px"
+            },
+            {
+              "color": "rgba(0, 0, 0, 0.14)",
+              "offsetX": "0px",
+              "offsetY": "24px",
+              "blur": "56px",
+              "spread": "0px"
+            }
+          ]
         }
-      ]
+      },
+      "dark": {
+        "1": {
+          "$value": [
+            {
+              "color": "rgba(0, 0, 0, 0.5)",
+              "offsetX": "0px",
+              "offsetY": "1px",
+              "blur": "2px",
+              "spread": "0px"
+            }
+          ]
+        },
+        "2": {
+          "$value": [
+            {
+              "color": "rgba(0, 0, 0, 0.6)",
+              "offsetX": "0px",
+              "offsetY": "4px",
+              "blur": "16px",
+              "spread": "0px"
+            }
+          ]
+        },
+        "3": {
+          "$value": [
+            {
+              "color": "rgba(0, 0, 0, 0.7)",
+              "offsetX": "0px",
+              "offsetY": "12px",
+              "blur": "40px",
+              "spread": "0px"
+            }
+          ]
+        }
+      }
     }
   },
   "stateLayerOpacity": {
     "$type": "number",
-    "$description": "State-layer opacities from the Material Design spec pages (the icon buttons page lists them): hover 8%, focus 10%, pressed 10%, dragged 16%, plus the disabled container at 12% and disabled content at 38%. Focus and pressed were 12%, the values Material Design published first; the current pages give 10%. Consumers composite the relevant 'on-*' color over the container color at this opacity \u2014 e.g. a filled button's hover state is onPrimary painted over primary at hoverOpacity, not a separate discrete color.",
+    "$description": "State-layer opacities from the Material Design spec pages (the icon buttons page lists them): hover 8%, focus 10%, pressed 10%, dragged 16%, plus the disabled container at 12% and disabled content at 38%. Focus and pressed were 12%, the values Material Design published first; the current pages give 10%. Consumers composite the relevant 'on-*' color over the container color at this opacity — e.g. a filled button's hover state is onPrimary painted over primary at hoverOpacity, not a separate discrete color.",
     "hover": {
       "$value": 0.08
     },
@@ -1449,6 +1828,24 @@
     },
     "disabledContent": {
       "$value": 0.38
+    },
+    "kanso": {
+      "$description": "Kanso's state layers: the content colour of a control painted over it at this strength.",
+      "hover": {
+        "$value": 0.08
+      },
+      "focus": {
+        "$value": 0.1
+      },
+      "pressed": {
+        "$value": 0.12
+      },
+      "disabledContainer": {
+        "$value": 0.12
+      },
+      "disabledContent": {
+        "$value": 0.38
+      }
     }
   },
   "motion": {
@@ -1486,7 +1883,7 @@
     },
     "easing": {
       "$type": "cubicBezier",
-      "$description": "Cubic-bezier approximations of the spring curves the motion spec describes. 'standard' and 'emphasized' hold the same four control points \u2014 emphasis is carried by duration, not by a different curve \u2014 but both names exist because they express different intent at the call site and may diverge later. The two spring curves overshoot (control points above 1) and so are only valid on properties that tolerate going past their target: transform and opacity, not color.",
+      "$description": "Cubic-bezier approximations of the spring curves the motion spec describes. 'standard' and 'emphasized' hold the same four control points — emphasis is carried by duration, not by a different curve — but both names exist because they express different intent at the call site and may diverge later. The two spring curves overshoot (control points above 1) and so are only valid on properties that tolerate going past their target: transform and opacity, not color.",
       "emphasized": {
         "$value": [0.2, 0, 0, 1]
       },
@@ -1508,37 +1905,37 @@
     }
   },
   "$extensions": {
-    "$description": "DTCG's reserved escape hatch for data that is not a token. Style Dictionary walks past it (confirmed \u2014 it emits nothing for this subtree and does not warn), so nothing below reaches the generated StyleX or CSS output. It is here rather than in the README because the audience is whoever or whatever is holding this file: an agent handed design.tokens.json and asked to build or restyle something can read the whole contract without being told which other files to go and find.",
+    "$description": "DTCG's reserved escape hatch for data that is not a token. Style Dictionary walks past it (confirmed — it emits nothing for this subtree and does not warn), so nothing below reaches the generated StyleX or CSS output. It is here rather than in the README because the audience is whoever or whatever is holding this file: an agent handed design.tokens.json and asked to build or restyle something can read the whole contract without being told which other files to go and find.",
     "com.github.kanso-labs.kanso-ui": {
       "system": {
         "name": "kanso-ui",
         "repository": "https://github.com/kanso-labs/kanso-ui",
-        "tiers": "Reference (color.*, spacing.primitive, radii.primitive) holds raw values and is not consumed directly. System (semantic.light / semantic.dark) maps roles onto specific tones and is what components use for color. The remaining groups \u2014 typography, spacing.component, radii.component, elevation, shadow, stateLayerOpacity, motion, layout \u2014 are component-facing as written.",
-        "rule": "Reach for the most specific tier that says what you mean. A surface is semantic.surfaceContainer, never color.neutral.94; a gap is spacing.component.md, never 12px."
+        "tiers": "Reference (spacing.primitive, radii.primitive, sizing.primitive, and shadow.kanso for the shadows) holds raw values and is not consumed directly. System (semantic.light / semantic.dark) holds the colours: Kanso's own tokens and the Material Design roles that alias them, which are what components use for colour today; product.* holds each product's fill for the product roles. The remaining groups — typography, spacing.component and spacing.kanso, radii.component and radii.kanso, sizing.component and sizing.kanso, elevation, shadow, stateLayerOpacity, motion, layout — are component-facing as written.",
+        "rule": "Reach for the most specific tier that says what you mean. A surface is semantic.surfaceContainer or Kanso's semantic.kansoSurface, never #ffffff; a gap is spacing.component.md, never 12px."
       },
       "consumption": {
-        "$description": "This file generates three files, and picking the wrong one is the mistake worth guarding against \u2014 see the 'rule' entry below. Both JS modules are internal: the package exports components and the stylesheet, not the token modules, so a consumer retheming kanso-ui does it through the custom properties rather than through StyleX.",
+        "$description": "This file generates three files, and picking the wrong one is the mistake worth guarding against — see the 'rule' entry below. Both JS modules are internal: the package exports components and the stylesheet, not the token modules, so a consumer retheming kanso-ui does it through the custom properties rather than through StyleX.",
         "rule": "Reach for the StyleX theme anywhere a CSS property value will do, and for values.ts only when something has to compute with a token rather than declare it. The StyleX bindings are var(--kui-*, literal) references, so a consumer who redeclares the custom property moves them; the plain values are frozen at build time and cannot honour that override. Choosing values.ts out of convenience silently opts that declaration out of the theming contract.",
         "stylex": "src/tokens/design.tokens.stylex.ts. Inside this repo: import { colors, typography, spacing, radii, shadows, stateLayerOpacity, motion, breakpoints, media } from '../../tokens/design.tokens.stylex' and reference them inside stylex.create(). No CSS files, no inline style objects.",
-        "values": "src/tokens/values.ts. Tokens as plain JS values \u2014 motion durations as a number of milliseconds, easing curves as strings, spacing in px. Only the groups something computes with are generated here: element.animate() throws a TypeError on a var() duration, and useRipple does arithmetic with spacing, so neither can take a CSS value. Color, radii, shadows, typography, and the state-layer opacities are declared rather than computed and are deliberately absent.",
+        "values": "src/tokens/values.ts. Tokens as plain JS values — motion durations as a number of milliseconds, easing curves as strings, spacing in px. Only the groups something computes with are generated here: element.animate() throws a TypeError on a var() duration, and useRipple does arithmetic with spacing, so neither can take a CSS value. Color, radii, shadows, typography, and the state-layer opacities are declared rather than computed and are deliberately absent.",
         "css": "src/tokens/design.tokens.css, published as the '@kanso-labs/kanso-ui/tokens.css' export. This is the public override contract: redeclare any custom property in it to retheme every component, with no StyleX toolchain of your own required.",
         "cssVarPrefix": "--kui-",
-        "theming": "Color follows prefers-color-scheme by default. colorDefaultsLightTheme and colorDefaultsDarkTheme, also exported from design.tokens.stylex.ts, pin one scheme for a manual toggle; tokenScope resolves every token again on the element it lands on, so a --kui-* override declared there or above it reaches the subtree. The package exports both as classes, colorScheme and themeScope, and as the ThemeScope component. Breakpoints are the one group with no CSS custom property \u2014 see layout.breakpoint above.",
+        "theming": "Color follows prefers-color-scheme by default. colorDefaultsLightTheme and colorDefaultsDarkTheme, also exported from design.tokens.stylex.ts, pin one scheme for a manual toggle; tokenScope resolves every token again on the element it lands on, so a --kui-* override declared there or above it reaches the subtree. The package exports both as classes, colorScheme and themeScope, and as the ThemeScope component. Breakpoints are the one group with no CSS custom property — see layout.breakpoint above.",
         "regenerate": "npm run tokens:build after editing this file. All three generated files (design.tokens.stylex.ts, values.ts, design.tokens.css) are committed, and the same build also runs automatically under storybook, vitest, and the package build."
       },
       "voice": {
-        "$description": "Copy conventions for anything user-visible the library ships or documents: component labels, story text, error and empty states. Kept alongside the visual tokens on the same reasoning \u2014 'sentence case, no exclamation marks' is as much a part of looking like kanso-ui as the type scale is, and it is just as easy to get wrong when the writing is spread across a dozen files.",
-        "tone": "plain, concrete, unadorned \u2014 kanso (\u7c21\u7d20) is the elimination of clutter, and the writing follows the visual system in that",
+        "$description": "Copy conventions for anything user-visible the library ships or documents: component labels, story text, error and empty states. Kept alongside the visual tokens on the same reasoning — 'sentence case, no exclamation marks' is as much a part of looking like kanso-ui as the type scale is, and it is just as easy to get wrong when the writing is spread across a dozen files.",
+        "tone": "plain, concrete, unadorned — kanso (簡素) is the elimination of clutter, and the writing follows the visual system in that",
         "labelCase": "sentence case for every label, heading, button, and menu item",
-        "ctaStyle": "imperative, verb first, naming the actual outcome \u2014 'Save changes', not 'Click here to save' and not 'Submit'",
+        "ctaStyle": "imperative, verb first, naming the actual outcome — 'Save changes', not 'Click here to save' and not 'Submit'",
         "avoid": [
           "title case in UI labels",
           "exclamation marks",
           "jargon and internal component names in user-facing copy",
-          "hedging \u2014 'might', 'try to', 'please wait'",
-          "blaming the reader in error text \u2014 say what happened and what to do next"
+          "hedging — 'might', 'try to', 'please wait'",
+          "blaming the reader in error text — say what happened and what to do next"
         ],
-        "sampleCopy": "The entries above govern how copy is written; what the placeholder text in stories, tests, and comments is allowed to say is a separate rule with the same weight. It must stay domain-neutral and name the slot it fills, never lifted from a consuming app's screens. AGENTS.md, under 'Sample copy', holds that rule and its placeholder vocabulary \u2014 recorded here so a reader holding only this file knows to go and find it."
+        "sampleCopy": "The entries above govern how copy is written; what the placeholder text in stories, tests, and comments is allowed to say is a separate rule with the same weight. It must stay domain-neutral and name the slot it fills, never lifted from a consuming app's screens. AGENTS.md, under 'Sample copy', holds that rule and its placeholder vocabulary — recorded here so a reader holding only this file knows to go and find it."
       }
     }
   }

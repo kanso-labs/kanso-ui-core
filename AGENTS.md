@@ -26,7 +26,8 @@ would ask every app for one. `src/package.test.ts` fails if one is added.
 **The design system's source of truth is the Kanso UI design system artifact**,
 <https://claude.ai/artifact/TJSpYMBeBEMx1agnDVuZdv>. A person changes the design
 system there, and a change made there reaches the libraries through a pull
-request against the repository that holds the data.
+request against the repository that holds the data. Its tokens take their values
+from Kanso, Kanso Labs' design language: see "Kanso, the base" below.
 
 ## The design tokens
 
@@ -36,13 +37,14 @@ guidelines included. `scripts/build-tokens.mjs` reads it through Style
 Dictionary and writes two files beside it:
 
 - `design.tokens.css`, published as `./tokens.css`: every `--kui-*` custom
-  property at its light value on `:root`, and the colours again under
-  `prefers-color-scheme: dark`. It is the override contract both libraries
-  publish.
+  property at its light value on `:root`, and the colours and shadows again
+  under `prefers-color-scheme: dark`, then the `.kui-theme-daily` class (see
+  below). It is the override contract both libraries publish.
 - `defaults.ts`, which the main entry re-exports: `light` and `dark`, each
-  mapping every property to its value in CSS syntax; `breakpoints`, the window
-  size classes in px, which are dp on native; and the `KuiTheme` type, whose
-  per-property JSDoc names each default.
+  mapping every property to its value in CSS syntax; `daily`, the same pair in
+  Daily's product colour; `breakpoints`, the window size classes in px, which
+  are dp on native; and the `KuiTheme` type, whose per-property JSDoc names each
+  default.
 
 The source itself goes out as `./tokens.json`, unchanged.
 
@@ -50,14 +52,113 @@ The source itself goes out as `./tokens.json`, unchanged.
 `npm run tokens:build` first, so there is no copy to edit by hand or to leave
 stale. `.gitignore`, ESLint's `globalIgnores` and oxlint's `ignorePatterns` all
 name them. `src/tokens/defaults.test.ts` holds `light` and `dark` to the
-stylesheet's two blocks and `breakpoints` to the source; `light` and `dark` are
-typed `Required<KuiTheme>`, so `tsc -b` holds the type to the same keys.
+stylesheet's `:root` blocks, `daily` to its class, and `breakpoints` to the
+source; `light` and `dark` are typed `Required<KuiTheme>`, so `tsc -b` holds the
+type to the same keys.
 
-**The stylesheet is byte for byte the one kanso-ui published, banner included.**
-The generators are kanso-ui's and react-native-kanso-ui's, moved here, and
-kanso-ui publishes this file under its own `./tokens.css`, so a change to a
-generator changes what both libraries ship. Diff the built `dist/tokens.css`
-against the last release's before changing one.
+**kanso-ui publishes this stylesheet byte for byte under its own `./tokens.css`,
+banner included.** The generators are kanso-ui's and react-native-kanso-ui's,
+moved here, so a change to a generator changes what both libraries ship. Diff
+the built `dist/tokens.css` against the last release's before changing one. Both
+libraries read the token file by its shape as well as by its values: kanso-ui's
+`scripts/build-tokens.mjs` turns every `semantic.light` key into a colour and
+reads `shadow.1` to `shadow.5`, and react-native-kanso-ui's theme resolver
+accepts a property only under a group it knows (`color`, `motion`, `radius`,
+`shadow`, `sizing`, `spacing`, `state-layer-opacity`, `typography`). A token
+added outside those is a change in both.
+
+## Kanso, the base
+
+**The tokens are Kanso's.** Kanso is Kanso Labs' design language, published as
+the
+[Kanso design system artifact](https://claude.ai/artifact/Q7vryJF6rNENS7z5cCbEtD);
+its `tokens.json` lists every token in light and dark, and this file holds them
+converted to DTCG, names and values unchanged. They are the base rather than a
+theme: the colour roles, the type roles and the elevation shadows the libraries
+read today take Kanso's values, so a component renders in Kanso without
+changing, and Kanso's own tokens sit beside them for the components to move to,
+family by family.
+
+- **Kanso's colours** are keys of `semantic.light` and `semantic.dark`, so
+  `--kui-color-paper`, `--kui-color-ink`, `--kui-color-accent-soft` and the
+  rest. Kanso's `surface` is `--kui-color-kanso-surface`, since Material
+  Design's `surface` role holds the name at another value. `outline`,
+  `positive`, `negative` and `scrim` are names both share, at Kanso's value.
+- **Kanso's scales** sit under a `kanso` group in each family, published as
+  `--kui-spacing-kanso-2xs`, `--kui-radius-kanso-xl`,
+  `--kui-sizing-kanso-control-sm`, `--kui-shadow-kanso-1` and
+  `--kui-state-layer-opacity-kanso-hover`: several of Kanso's step names are
+  Material Design steps here at other values (Kanso's `radius-xl` is 20px, the
+  role's 28px), and the family names are the ones react-native-kanso-ui reads.
+  The Material Design steps keep their values: shape, spacing and sizing move
+  when the components do.
+- **Kanso's type styles** are `typography.style`, `--kui-typography-t-hero-size`
+  and the rest of each style's properties; its serif is the `voice` family, and
+  the weights gain `light` (300) and `semibold` (600).
+- **Shadows take a value per scheme**: `shadow.1` to `shadow.5` are the light
+  levels and `shadow.dark.1` to `5` the dark, each an alias of Kanso's
+  `shadow.kanso.light` or `shadow.kanso.dark`. Level 1 is Kanso's shadow-1,
+  level 2 shadow-2, and levels 3 to 5 shadow-3.
+
+**The remap.** Each Material Design role is an alias of the Kanso token it
+takes, in the same scheme. `src/tokens/kanso.test.ts` pins this table:
+
+| Role                                                                                         | Kanso token                                                    |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `background`, `surface`                                                                      | `paper`                                                        |
+| `surface-container-lowest`, `-low`, `surface-container`, `-high`, `surface-bright`           | `kanso-surface`                                                |
+| `surface-container-highest`, `surface-dim`                                                   | `container`                                                    |
+| `surface-variant`                                                                            | `surface-sunken`                                               |
+| `on-surface`, `on-background`                                                                | `ink`                                                          |
+| `on-surface-variant`                                                                         | `ink-muted`                                                    |
+| `outline`                                                                                    | `outline`                                                      |
+| `outline-variant`                                                                            | `divider`                                                      |
+| `primary`, `surface-tint`                                                                    | `accent`                                                       |
+| `on-primary`                                                                                 | `on-accent`                                                    |
+| `primary-container`, every `-fixed` and `-fixed-dim`, the `tertiary` fills                   | `accent-soft`                                                  |
+| `on-primary-container`, every `on-…-fixed` and `on-…-fixed-variant`, the `on-tertiary` roles | `on-accent-soft`                                               |
+| `inverse-primary`                                                                            | `accent-on-ink`                                                |
+| `secondary`, `on-secondary-container`, `inverse-surface`                                     | `ink`                                                          |
+| `on-secondary`, `inverse-on-surface`                                                         | `on-ink`                                                       |
+| `secondary-container`                                                                        | `container`                                                    |
+| `positive`, `positive-container`, `on-positive-container`                                    | `positive`, `positive-soft`, `on-positive-soft`                |
+| `negative`, `negative-container`, `on-negative-container`                                    | `negative`, `negative-soft`, `on-negative-soft`                |
+| `on-positive`, `on-negative`                                                                 | `paper`                                                        |
+| `error`, `on-error`, `error-container`, `on-error-container`                                 | `critical`, `on-critical`, `critical-soft`, `on-critical-soft` |
+| `inverse-error`                                                                              | the other scheme's `critical`                                  |
+| `scrim`                                                                                      | `scrim`                                                        |
+| `shadow`                                                                                     | black, the colour of every Kanso shadow                        |
+
+The type roles keep their sizes; display, headline and title-large take Kanso's
+voice, Roboto Serif at weight 300, and the rest stay in Roboto Flex. Kanso's
+`t-section` is title-large's size already.
+
+**The product roles default to ink.** Kanso Labs' brand is ink and paper with no
+colour of its own, and each product brings one. The base fills the product roles
+from the neutrals: `accent` is `ink`, `on-accent` and `accent-on-ink` are
+`on-ink`, `accent-soft` is `container` and `on-accent-soft` is `ink`. **The
+spotlight stays deep in dark mode on purpose**: it is `ink` in light and
+`container`'s dark value, #2b2b2b, in dark, so its content stays white in both
+schemes, as Kanso draws it; `on-spotlight-button` is #1a1a1a in both, ink on the
+paper pill.
+
+**A product's own colour is a group under `product`**, holding the product roles
+it replaces in each scheme. Daily's is ai (藍), an indigo: `accent` is #2e46c0
+in light and #9fb0ff in dark, and the other product roles are Kanso's for Daily.
+Every colour aliasing a product role, a Material Design role such as `primary`
+or `focus-ring` included, follows it, so the build walks each alias again with
+the product's roles in place of the base's and publishes what changes twice:
+
+- the `.kui-theme-daily` class in `tokens.css`, the colours that change, in each
+  scheme under `prefers-color-scheme` as `:root` is. On the web Daily puts that
+  one class on `<html>`.
+- `daily.light` and `daily.dark` from the main entry, every property in each
+  scheme with Daily's colours in. On native, or with a pinned scheme, Daily
+  hands `daily[scheme]` to `ThemeScope`.
+
+`src/tokens/kanso.test.ts` checks every pair Kanso's usage notes name, text on
+its grounds and each `on-…` on its fill, at 4.5:1 for text and 3:1 for the rest,
+in light and dark, for the base and for Daily.
 
 **`./tokens.css` takes a `types` condition**, pointing at an empty
 `dist/stylesheet.d.ts` that tsdown writes, as kanso-ui's does. Without it a
@@ -120,10 +221,13 @@ Editorial, Graphite, Marquee, Neon, Nordic, Poster and Terminal. Each is a
 Storybook material rather than palettes anyone should ship, which is why they
 take a subpath of their own and stay out of the main entry.
 
-**Every scheme states every colour.** A colour's default is a pair, one value
-per scheme, so a colour a map leaves out falls back to the light or the dark
-default depending on the reader's device. No other group differs between the
-schemes, so a partial map over the others reads the same everywhere.
+**Every scheme states every colour and every shadow.** Their defaults are pairs,
+one value per scheme, so one a map leaves out falls back to the light or the
+dark default depending on the reader's device. No other group differs between
+the schemes, so a partial map over the others reads the same everywhere. Kanso's
+own colours and shadows are read off the Material Design roles each scheme
+states, through the remap above, by `withKanso` in `src/themes.ts`; caution,
+which has no role, takes the default of the scheme's own scheme.
 `src/themes.test.ts` holds each scheme to that and to properties `tokens.css`
 declares, and pins the seven labels.
 
@@ -210,8 +314,9 @@ Specific to this repository:
 - **The main entry's names are pinned.** `src/index.test.ts` lists exactly what
   `src/index.ts` exports, so a name added or dropped is a change made on
   purpose. Add a name there when adding one to the entry.
-- **The design system is called Material Design**, in comments, tests, docs and
-  commit messages alike, never a version or an edition name.
+- **The design systems are called Kanso and Material Design**, in comments,
+  tests, docs and commit messages alike, never a version or an edition name.
+  Kanso is the base; Material Design names the roles components read today.
 - **Comments describe what the package has.** A comment explains what the code
   in front of it does and why, never data or an export the package lacks. What
   is not built yet is the plan's business, recorded in the project's issues.

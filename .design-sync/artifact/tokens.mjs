@@ -25,8 +25,17 @@ const UI_REPO = 'kanso-labs/kanso-ui';
 const TOKENS_PATH = `${ROOT}src/tokens/design.tokens.json`;
 const NOTES_PATH = `${HERE}notes.json`;
 
-// The order the artifact lists the colour roles in: Material Design's, which
-// keeps a role beside its on-colour. A role the token file gains goes last.
+// The order the artifact lists the colours in: Kanso's own first, as its
+// design system lists them, then the Material Design roles in Material
+// Design's order, which keeps a role beside its on-colour. A colour the token
+// file gains goes last.
+const KANSO_ORDER = [
+  'paper', 'kansoSurface', 'surfaceSunken', 'container', 'divider', 'outline', 'ink', 'onInk', 'inkMuted',
+  'accent', 'onAccent', 'accentSoft', 'onAccentSoft', 'accentOnInk',
+  'spotlight', 'onSpotlight', 'onSpotlightMuted', 'spotlightButton', 'onSpotlightButton', 'spotlightTonal', 'spotlightLine',
+  'positive', 'positiveSoft', 'onPositiveSoft', 'caution', 'cautionSoft', 'onCautionSoft', 'cautionStripe',
+  'negative', 'negativeSoft', 'onNegativeSoft', 'critical', 'onCritical', 'criticalSoft', 'onCriticalSoft', 'focusRing', 'scrim',
+];
 const ROLE_ORDER = [
   'primary', 'onPrimary', 'primaryContainer', 'onPrimaryContainer', 'primaryFixed', 'primaryFixedDim', 'onPrimaryFixed', 'onPrimaryFixedVariant', 'inversePrimary',
   'secondary', 'onSecondary', 'secondaryContainer', 'onSecondaryContainer', 'secondaryFixed', 'secondaryFixedDim', 'onSecondaryFixed', 'onSecondaryFixedVariant',
@@ -95,63 +104,126 @@ export function componentPaths(ui) {
 }
 
 const paletteUsage = (notes, palette, tone) =>
-  `${notes.palettes[palette]}, tone ${tone}. Reference tier: reach for a \`kui-color-*\` role instead.`;
+  `${notes.palettes?.[palette] ?? palette}, tone ${tone}. Reference tier: reach for a \`kui-color-*\` role instead.`;
+
+// A colour's value in the artifact, one scheme of it: a literal, or a
+// reference to another of the artifact's colours, as `{kui-color-ink}`. A
+// role aliasing a colour of the other scheme, such as the inverse error, has
+// no such reference, so it goes out as the literal it resolves to.
+function colorValue(src, theme, key) {
+  const v = src.semantic[theme][key].$value;
+  const palette = /^\{color\.(\w+)\.(\d+)\}$/.exec(v);
+  if (palette) return `{${paletteName(v)}}`;
+  const m = /^\{semantic\.(light|dark)\.(\w+)\}$/.exec(v);
+  if (!m) return v;
+  return m[1] === theme ? `{kui-color-${kebab(m[2])}}` : resolveColor(src, m[1], m[2]);
+}
+
+function resolveColor(src, theme, key) {
+  const v = src.semantic[theme][key].$value;
+  const m = /^\{semantic\.(light|dark)\.(\w+)\}$/.exec(v);
+  return m ? resolveColor(src, m[1], m[2]) : v;
+}
+
+// A shadow token's layers, following an alias to the token it names.
+function shadowAt(src, ref) {
+  let v = ref;
+  while (typeof v === 'string') {
+    const path = v.replace(/^\{|\}$/g, '').split('.');
+    v = path.reduce((o, k) => o[k], src).$value;
+  }
+  return v;
+}
+
+// In the order Kanso's design system lists them: one group per face.
+const KANSO_GROUPS = [['voice', 'Voice'], ['plain', 'Interface'], ['mono', 'Figures']];
 
 /** The artifact's tokens.json for a token file and its notes. */
 export function toArtifact(src, notes, meta = {}) {
   const usage = (name, fallback) => notes.tokens[name] ?? fallback;
   const light = src.semantic.light;
-  const dark = src.semantic.dark;
-  const roles = [...ROLE_ORDER.filter((r) => r in light), ...own(light).filter((r) => !ROLE_ORDER.includes(r)).sort()];
+  const roles = [
+    ...KANSO_ORDER.filter((r) => r in light && !ROLE_ORDER.includes(r)),
+    ...ROLE_ORDER.filter((r) => r in light),
+    ...own(light).filter((r) => !ROLE_ORDER.includes(r) && !KANSO_ORDER.includes(r)).sort(),
+  ];
   const color = roles.map((r) => {
     const name = `kui-color-${kebab(r)}`;
-    return {
-      name,
-      usage: usage(name, ''),
-      value: { dark: `{${paletteName(dark[r].$value)}}`, light: `{${paletteName(light[r].$value)}}` },
-    };
+    return { name, usage: usage(name, ''), value: { dark: colorValue(src, 'dark', r), light: colorValue(src, 'light', r) } };
   });
-  for (const palette of own(src.color)) {
+  for (const palette of own(src.color ?? {})) {
     for (const tone of own(src.color[palette])) {
       const name = `color-${kebab(palette)}-${tone}`;
       color.push({ name, usage: usage(name, paletteUsage(notes, palette, tone)), value: src.color[palette][tone].$value.toLowerCase() });
     }
   }
+  for (const product of own(src.product ?? {})) {
+    for (const r of own(src.product[product].light)) {
+      const name = `${product}-${kebab(r)}`;
+      color.push({ name, usage: usage(name, ''), value: { dark: src.product[product].dark[r].$value, light: src.product[product].light[r].$value } });
+    }
+  }
 
   const weights = Object.fromEntries(own(src.typography.fontWeight).map((k) => [k, src.typography.fontWeight[k].$value]));
+  const styleOf = (name, s) => ({
+    family: leaf(s.font.$value),
+    fontSize: s.size.$value,
+    fontWeight: weights[leaf(s.weight.$value)],
+    letterSpacing: s.tracking.$value,
+    lineHeight: s.lineHeight.$value,
+    name,
+    sample: notes.styles[name].sample,
+    usage: notes.styles[name].usage,
+  });
   const scale = src.typography.scale;
   const groups = TYPE_GROUPS.map((g) => {
-    const styles = ['Large', 'Medium', 'Small'].map((size) => {
-      const name = g + size;
-      const s = scale[name];
-      return {
-        family: leaf(s.font.$value),
-        fontSize: s.size.$value,
-        fontWeight: weights[leaf(s.weight.$value)],
-        letterSpacing: s.tracking.$value,
-        lineHeight: s.lineHeight.$value,
-        name,
-        sample: notes.styles[name].sample,
-        usage: notes.styles[name].usage,
-      };
-    });
+    const styles = ['Large', 'Medium', 'Small'].map((size) => styleOf(g + size, scale[g + size]));
     return { family: styles[0].family, name: g[0].toUpperCase() + g.slice(1), styles };
   });
-  const families = Object.fromEntries(['brand', 'plain', 'mono'].map((k) => [k, stack(src.typography.fontFamily[k].$value)]));
+  // Kanso's own styles, in the groups its design system lists them in: one
+  // per face.
+  const kansoStyles = own(src.typography.style ?? {}).map((k) => styleOf(kebab(k), src.typography.style[k]));
+  for (const [family, name] of KANSO_GROUPS) {
+    const styles = kansoStyles.filter((s) => s.family === family);
+    if (styles.length) groups.push({ family, name, styles });
+  }
+  const families = Object.fromEntries(['brand', 'plain', 'mono', 'voice'].filter((k) => k in src.typography.fontFamily).map((k) => [k, stack(src.typography.fontFamily[k].$value)]));
 
-  const dims = (group, prefix, steps) =>
-    steps.map((k) => {
+  const dims = (group, prefix, steps) => [
+    ...steps.map((k) => {
       const name = `${prefix}-${kebab(k)}`;
       return { name, usage: usage(name, ''), value: src[group].primitive[leaf(src[group].component[k].$value)].$value };
-    });
-  const shadow = [1, 2, 3, 4, 5].map((i) => {
-    const name = `kui-shadow-elevation${i}`;
-    return { name, usage: usage(name, ''), value: shadowCss(src.shadow[String(i)].$value) };
-  });
-  const opacity = own(src.stateLayerOpacity).map((k) => {
-    const name = `kui-state-layer-opacity-${kebab(k)}`;
-    return { name, usage: usage(name, ''), value: String(src.stateLayerOpacity[k].$value) };
-  });
+    }),
+    ...own(src[group].kanso ?? {}).map((k) => {
+      const name = `${prefix}-kanso-${kebab(k)}`;
+      return { name, usage: usage(name, ''), value: src[group].primitive[leaf(src[group].kanso[k].$value)].$value };
+    }),
+  ];
+  // A shadow is one value in a file from before the shadows took one per
+  // scheme, and a pair after.
+  const shadowValue = (lightRef, darkRef) => (darkRef === undefined ? shadowCss(shadowAt(src, lightRef)) : { dark: shadowCss(shadowAt(src, darkRef)), light: shadowCss(shadowAt(src, lightRef)) });
+  const shadow = [
+    ...[1, 2, 3, 4, 5].map((i) => {
+      const name = `kui-shadow-elevation${i}`;
+      return { name, usage: usage(name, ''), value: shadowValue(src.shadow[String(i)].$value, src.shadow.dark?.[String(i)].$value) };
+    }),
+    ...own(src.shadow.kanso?.light ?? {}).map((k) => {
+      const name = `kui-shadow-kanso-${k}`;
+      return { name, usage: usage(name, ''), value: shadowValue(src.shadow.kanso.light[k].$value, src.shadow.kanso.dark[k].$value) };
+    }),
+  ];
+  const opacity = [
+    ...own(src.stateLayerOpacity)
+      .filter((k) => k !== 'kanso')
+      .map((k) => {
+        const name = `kui-state-layer-opacity-${kebab(k)}`;
+        return { name, usage: usage(name, ''), value: String(src.stateLayerOpacity[k].$value) };
+      }),
+    ...own(src.stateLayerOpacity.kanso ?? {}).map((k) => {
+      const name = `kui-state-layer-opacity-kanso-${kebab(k)}`;
+      return { name, usage: usage(name, ''), value: String(src.stateLayerOpacity.kanso[k].$value) };
+    }),
+  ];
 
   return {
     name: 'Kanso UI',
@@ -222,6 +294,14 @@ function findPrimitive(group, value, src) {
   return null;
 }
 
+// A colour as a token file value: a literal the libraries can draw, or a
+// reference to another colour of the same scheme.
+const LITERAL = /^(#[0-9a-f]{3,8}|(rgba?|hsla?)\([^()]*\))$/i;
+
+// The type style an artifact name stands for: a Material Design role by its
+// own name, a Kanso style by Kanso's (`t-hero` is typography.style.tHero).
+const styleOf = (src, name) => src.typography.scale[name] ?? (name.startsWith('t-') ? src.typography.style?.[camel(name)] : undefined);
+
 // Applies one artifact field to the token file or the notes; returns null when
 // it landed, or why it could not.
 function apply(key, raw, src, notes) {
@@ -235,7 +315,7 @@ function apply(key, raw, src, notes) {
   }
   if (kind === 'note') return (notes.families[name] = value), null;
   if (kind === 'style') {
-    const s = src.typography.scale[name];
+    const s = styleOf(src, name);
     if (!s) return 'a type style the token file does not have';
     if (field === 'sample') return (notes.styles[name].sample = value), null;
     if (field === 'family') {
@@ -255,48 +335,69 @@ function apply(key, raw, src, notes) {
     return (src.typography.fontFamily[name].$value = unstack(value)), null;
   }
   if (kind === 'color') {
-    const palette = /^color-([a-z-]+)-(\d+)$/.exec(name);
-    if (palette) {
-      const p = camel(palette[1]);
-      if (!src.color[p]?.[palette[2]]) return 'a palette tone the token file does not have';
-      if (!/^#[0-9a-f]{6}$/i.test(value.light)) return `a palette tone takes a #rrggbb value, not ${value.light}`;
-      if (value.dark !== value.light) return 'a palette tone is the same in both themes';
-      const old = src.color[p][palette[2]].$value;
-      if (old.toLowerCase() !== value.light.toLowerCase()) src.color[p][palette[2]].$value = value.light;
+    const product = own(src.product ?? {}).find((p) => name.startsWith(`${p}-`));
+    if (product) {
+      const roles = src.product[product];
+      const r = camel(name.slice(product.length + 1));
+      if (!(r in roles.light)) return `a ${product} colour the token file does not have`;
+      for (const theme of ['light', 'dark']) if (!LITERAL.test(value[theme])) return `a ${product} colour takes a literal colour; ${theme} is ${value[theme]}`;
+      for (const theme of ['light', 'dark']) roles[theme][r].$value = value[theme];
       return null;
     }
-    const role = /^kui-color-([a-z-]+)$/.exec(name);
+    const role = /^kui-color-([a-z0-9-]+)$/.exec(name);
     if (!role || !(camel(role[1]) in src.semantic.light)) return 'a colour the token file does not have';
+    const r = camel(role[1]);
+    // Only the scheme the artifact changed is written, so the other keeps the
+    // alias it had, a cross-scheme one such as the inverse error's included.
+    const next = {};
     for (const theme of ['light', 'dark']) {
-      const m = /^\{color-([a-z-]+)-(\d+)\}$/.exec(value[theme]);
-      if (!m || !src.color[camel(m[1])]?.[m[2]]) return `a role points at a palette tone; ${theme} is ${value[theme]}`;
+      const v = value[theme];
+      if (v === colorValue(src, theme, r)) continue;
+      const ref = /^\{kui-color-([a-z0-9-]+)\}$/.exec(v);
+      if (ref && camel(ref[1]) in src.semantic[theme]) next[theme] = `{semantic.${theme}.${camel(ref[1])}}`;
+      else if (LITERAL.test(v)) next[theme] = v;
+      else return `a colour is a literal or another colour; ${theme} is ${v}`;
     }
-    for (const theme of ['light', 'dark']) {
-      const m = /^\{color-([a-z-]+)-(\d+)\}$/.exec(value[theme]);
-      src.semantic[theme][camel(role[1])].$value = `{color.${camel(m[1])}.${m[2]}}`;
-    }
+    for (const [theme, v] of Object.entries(next)) src.semantic[theme][r].$value = v;
     return null;
   }
   if (kind === 'opacity') {
-    const k = camel(name.replace(/^kui-state-layer-opacity-/, ''));
-    if (!(k in src.stateLayerOpacity)) return 'an opacity the token file does not have';
+    const step = name.replace(/^kui-state-layer-opacity-/, '');
+    const kanso = /^kanso-(.+)$/.exec(step);
+    const group = kanso ? src.stateLayerOpacity.kanso : src.stateLayerOpacity;
+    const k = camel(kanso ? kanso[1] : step);
+    if (!group || k === 'kanso' || !(k in group)) return 'an opacity the token file does not have';
     const n = Number(value);
     if (!(n >= 0 && n <= 1)) return `an opacity is a number from 0 to 1, not ${value}`;
-    return (src.stateLayerOpacity[k].$value = n), null;
+    return (group[k].$value = n), null;
   }
   if (kind === 'shadow') {
     const level = /^kui-shadow-elevation(\d)$/.exec(name)?.[1];
-    if (!level || !src.shadow[level]) return 'a shadow the token file does not have';
-    const layers = unshadow(value);
-    if (!layers) return `a shadow is layers of "x y blur spread colour", not ${value}`;
-    return (src.shadow[level].$value = layers), null;
+    const kanso = /^kui-shadow-kanso-(\w+)$/.exec(name)?.[1];
+    const at = level && src.shadow[level] ? { dark: src.shadow.dark?.[level], light: src.shadow[level] } : kanso && src.shadow.kanso?.light[kanso] ? { dark: src.shadow.kanso.dark[kanso], light: src.shadow.kanso.light[kanso] } : null;
+    if (!at) return 'a shadow the token file does not have';
+    const sides = typeof value === 'string' ? { dark: value, light: value } : value;
+    const next = {};
+    for (const theme of ['light', 'dark']) {
+      if (!at[theme]) continue;
+      if (sides[theme] === shadowCss(shadowAt(src, at[theme].$value))) continue;
+      const layers = unshadow(sides[theme] ?? '');
+      if (!layers) return `a shadow is layers of "x y blur spread colour", not ${sides[theme]}`;
+      next[theme] = layers;
+    }
+    for (const [theme, layers] of Object.entries(next)) at[theme].$value = layers;
+    return null;
   }
   const group = { radius: 'radii', sizing: 'sizing', spacing: 'spacing' }[kind];
-  const step = camel(name.replace(`kui-${kind}-`, ''));
-  if (!group || !(step in src[group].component)) return `a ${kind} token the token file does not have`;
+  if (!group) return `a ${kind} token the token file does not have`;
+  const step = name.replace(`kui-${kind}-`, '');
+  const kanso = /^kanso-(.+)$/.exec(step);
+  const steps = kanso ? src[group].kanso : src[group].component;
+  const k = camel(kanso ? kanso[1] : step);
+  if (!steps || !(k in steps)) return `a ${kind} token the token file does not have`;
   const prim = findPrimitive(group, value, src);
   if (!prim) return `no ${group} primitive is ${value}, and only an Npx value can add one`;
-  src[group].component[step].$value = `{${group}.primitive.${prim}}`;
+  steps[k].$value = `{${group}.primitive.${prim}}`;
   return null;
 }
 
@@ -453,18 +554,30 @@ function check() {
     return pull({ artifact: a, base: head, head });
   };
   const tok = (a, fam, name) => (fam === 'color' ? a.color.tokens : a[fam].tokens).find((t) => t.name === name);
+  const style = (a, name) => a.type.groups.flatMap((g) => g.styles).find((s) => s.name === name);
+  const layer = { color: 'rgba(0, 0, 0, 0.2)', offsetX: '0px', offsetY: '2px', blur: '4px', spread: '0px' };
   const cases = [
-    ['role', (a) => (tok(a, 'color', 'kui-color-primary').value.light = '{color-primary-30}'), (r) => r.src.semantic.light.primary.$value === '{color.primary.30}' && r.src.semantic.dark.primary.$value === src.semantic.dark.primary.$value],
-    ['palette', (a) => (tok(a, 'color', 'color-primary-40').value = '#123456'), (r) => r.src.color.primary['40'].$value === '#123456'],
+    ['role', (a) => (tok(a, 'color', 'kui-color-primary').value.light = '{kui-color-container}'), (r) => r.src.semantic.light.primary.$value === '{semantic.light.container}' && r.src.semantic.dark.primary.$value === src.semantic.dark.primary.$value],
+    ['kanso colour', (a) => (tok(a, 'color', 'kui-color-paper').value.light = '#fbfbfb'), (r) => r.src.semantic.light.paper.$value === '#fbfbfb' && r.src.semantic.dark.paper.$value === src.semantic.dark.paper.$value],
+    ['a colour with alpha', (a) => (tok(a, 'color', 'kui-color-scrim').value.dark = 'rgba(0, 0, 0, 0.5)'), (r) => r.src.semantic.dark.scrim.$value === 'rgba(0, 0, 0, 0.5)'],
+    ['a cross-scheme alias kept', (a) => (tok(a, 'color', 'kui-color-inverse-error').value.light = '#ffb4ab'), (r) => r.src.semantic.light.inverseError.$value === '#ffb4ab' && r.src.semantic.dark.inverseError.$value === src.semantic.dark.inverseError.$value],
+    ['product', (a) => (tok(a, 'color', 'daily-accent').value.light = '#123456'), (r) => r.src.product.daily.light.accent.$value === '#123456' && r.src.product.daily.dark.accent.$value === src.product.daily.dark.accent.$value],
     ['usage', (a) => (tok(a, 'color', 'kui-color-surface').usage = 'Edited.'), (r) => r.notes.tokens['kui-color-surface'] === 'Edited.'],
     ['spacing', (a) => (tok(a, 'spacing', 'kui-spacing-lg').value = '20px'), (r) => r.src.spacing.component.lg.$value === '{spacing.primitive.20}'],
     ['a step between steps', (a) => (tok(a, 'spacing', 'kui-spacing-xs-plus').value = '8px'), (r) => r.src.spacing.component.xsPlus.$value === '{spacing.primitive.8}'],
+    ['kanso spacing', (a) => (tok(a, 'spacing', 'kui-spacing-kanso-xl').value = '24px'), (r) => r.src.spacing.kanso.xl.$value === '{spacing.primitive.24}' && r.src.spacing.component.xl.$value === src.spacing.component.xl.$value],
     ['new primitive', (a) => (tok(a, 'radius', 'kui-radius-md').value = '10px'), (r) => r.src.radii.component.md.$value === '{radii.primitive.10}' && r.src.radii.primitive['10'].$value === '10px'],
+    ['kanso radius', (a) => (tok(a, 'radius', 'kui-radius-kanso-2xl').value = '32px'), (r) => r.src.radii.kanso['2xl'].$value === '{radii.primitive.32}' && r.src.radii.primitive['32'].$value === '32px'],
     ['sizing', (a) => (tok(a, 'sizing', 'kui-sizing-control-sm').value = '48px'), (r) => r.src.sizing.component.controlSm.$value === '{sizing.primitive.48}'],
-    ['shadow', (a) => (tok(a, 'shadow', 'kui-shadow-elevation1').value = '0px 2px 4px 0px rgba(0, 0, 0, 0.2)'), (r) => JSON.stringify(r.src.shadow['1'].$value) === JSON.stringify([{ color: 'rgba(0, 0, 0, 0.2)', offsetX: '0px', offsetY: '2px', blur: '4px', spread: '0px' }])],
+    ['kanso sizing', (a) => (tok(a, 'sizing', 'kui-sizing-kanso-row-compact').value = '48px'), (r) => r.src.sizing.kanso.rowCompact.$value === '{sizing.primitive.48}'],
+    ['shadow', (a) => (tok(a, 'shadow', 'kui-shadow-elevation1').value.light = '0px 2px 4px 0px rgba(0, 0, 0, 0.2)'), (r) => JSON.stringify(r.src.shadow['1'].$value) === JSON.stringify([layer]) && r.src.shadow.dark['1'].$value === src.shadow.dark['1'].$value],
+    ['kanso shadow', (a) => (tok(a, 'shadow', 'kui-shadow-kanso-2').value.dark = '0px 2px 4px 0px rgba(0, 0, 0, 0.2)'), (r) => JSON.stringify(r.src.shadow.kanso.dark['2'].$value) === JSON.stringify([layer]) && JSON.stringify(r.src.shadow.kanso.light['2'].$value) === JSON.stringify(src.shadow.kanso.light['2'].$value)],
     ['opacity', (a) => (tok(a, 'opacity', 'kui-state-layer-opacity-hover').value = '0.12'), (r) => r.src.stateLayerOpacity.hover.$value === 0.12],
-    ['type size', (a) => (a.type.groups[3].styles[0].fontSize = '17px'), (r) => r.src.typography.scale.bodyLarge.size.$value === '17px'],
-    ['type weight', (a) => (a.type.groups[3].styles[0].fontWeight = 500), (r) => r.src.typography.scale.bodyLarge.weight.$value === '{typography.fontWeight.medium}'],
+    ['kanso opacity', (a) => (tok(a, 'opacity', 'kui-state-layer-opacity-kanso-pressed').value = '0.16'), (r) => r.src.stateLayerOpacity.kanso.pressed.$value === 0.16],
+    ['type size', (a) => (style(a, 'bodyLarge').fontSize = '17px'), (r) => r.src.typography.scale.bodyLarge.size.$value === '17px'],
+    ['type weight', (a) => (style(a, 'bodyLarge').fontWeight = 500), (r) => r.src.typography.scale.bodyLarge.weight.$value === '{typography.fontWeight.medium}'],
+    ['kanso style', (a) => (style(a, 't-hero').fontSize = '56px'), (r) => r.src.typography.style.tHero.size.$value === '56px'],
+    ['kanso style weight', (a) => (style(a, 't-section').fontWeight = 400), (r) => r.src.typography.style.tSection.weight.$value === '{typography.fontWeight.regular}'],
     ['family', (a) => (a.type.families.plain = "'Inter', system-ui, sans-serif"), (r) => JSON.stringify(r.src.typography.fontFamily.plain.$value) === '["Inter","system-ui","sans-serif"]'],
     ['unmapped', (a) => a.color.tokens.push({ name: 'brand-accent', value: '#ff0000' }), (r) => r.unmapped.length === 1 && r.changed.length === 0],
   ];
@@ -474,17 +587,17 @@ function check() {
   }
   // The text patch reproduces the object edit without reordering the file.
   const text = readFileSync(TOKENS_PATH, 'utf8');
-  for (const [label, fn] of cases.slice(0, 11)) {
+  for (const [label, fn] of cases.filter(([label]) => !['usage', 'unmapped'].includes(label))) {
     const r = edit(fn);
     const patched = patchText(text, src, r.src);
     if (JSON.stringify(sortKeys(JSON.parse(patched))) !== JSON.stringify(sortKeys(r.src))) fail.push(`${label}: the text patch disagrees with the edit`);
-    if (patchText(text, src, src) !== text) fail.push('an empty patch changed the text');
   }
+  if (patchText(text, src, src) !== text) fail.push('an empty patch changed the text');
   // A repository edit the artifact never touched survives a pull.
   const moved = clone(src);
-  moved.color.primary['40'].$value = '#000001';
+  moved.semantic.light.paper.$value = '#000001';
   const kept = pull({ artifact: built, base: head, head: { notes, src: moved } });
-  if (kept.src.color.primary['40'].$value !== '#000001' || kept.changed.length) fail.push('a repository edit was reverted by a pull');
+  if (kept.src.semantic.light.paper.$value !== '#000001' || kept.changed.length) fail.push('a repository edit was reverted by a pull');
   if (fail.length) {
     console.error(fail.join('\n'));
     process.exit(1);

@@ -1,5 +1,7 @@
 import type { KuiTheme } from './tokens/defaults.ts'
 
+import { dark, light } from './tokens/defaults.ts'
+
 // The demo schemes both libraries' Storybooks render, published from one place
 // so the two showcases draw the same seven. They exist to be looked at: what
 // they document is the shape of a theme rather than a palette anyone should
@@ -10,12 +12,13 @@ import type { KuiTheme } from './tokens/defaults.ts'
 // `ThemeScope`, with the values kanso-ui first wrote as `stylex.createTheme`
 // calls.
 //
-// **Every colour is stated.** A colour's default is a pair, one value per
-// scheme, so a colour a map leaves out falls back to the light or the dark
-// default depending on the reader's device: the role would be drawn in a
+// **Every colour and every shadow is stated.** Their defaults are pairs, one
+// value per scheme, so one a map leaves out falls back to the light or the
+// dark default depending on the reader's device: it would be drawn in a
 // scheme the page never chose. No other group differs between the schemes, so
 // a partial map over the others reads the same everywhere. src/themes.test.ts
-// holds them to that.
+// holds them to that. Kanso's own colours and shadows are read off the
+// Material Design roles each scheme states, by withKanso below.
 //
 // Every pair a component renders clears WCAG AA, 4.5:1 for text and 3:1 for
 // the outline rule, the bar the libraries' own tokens hold to. That is checked
@@ -34,7 +37,7 @@ const editorial: DemoTheme = {
   description:
     'Ink on warm paper, set in a serif at a reading size, with tight radii and shadows that barely lift.',
   label: 'Editorial',
-  theme: {
+  theme: withKanso('light', {
     '--kui-color-background': '#fef9f3',
     '--kui-color-error': '#b7191c',
     '--kui-color-error-container': '#ffd2cc',
@@ -170,14 +173,14 @@ const editorial: DemoTheme = {
       "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif",
     '--kui-typography-title-small-font':
       "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif",
-  },
+  }),
 }
 
 const graphite: DemoTheme = {
   description:
     'Periwinkle over a near-black neutral ladder, set in Inter at thirteen pixels with every heading tracked tight, drawn at a thirty-two-pixel control height with rectangular buttons beside round avatars, and lifted by plain black shadows rather than tinted ones.',
   label: 'Graphite',
-  theme: {
+  theme: withKanso('dark', {
     '--kui-color-background': '#08090a',
     '--kui-color-error': '#f18b8b',
     '--kui-color-error-container': '#8c2424',
@@ -362,14 +365,14 @@ const graphite: DemoTheme = {
     '--kui-typography-title-small-size': '13px',
     '--kui-typography-title-small-tracking': '-0.1px',
     '--kui-typography-title-small-weight': '500',
-  },
+  }),
 }
 
 const marquee: DemoTheme = {
   description:
     'Amber over charcoal, set in Inter at sixteen pixels, with every control fully round and the text carried as white at reducing strengths rather than as a separate grey per role.',
   label: 'Marquee',
-  theme: {
+  theme: withKanso('dark', {
     '--kui-color-background': '#1e1e1e',
     '--kui-color-error': '#fb9fb1',
     '--kui-color-error-container': '#8c1f36',
@@ -525,14 +528,14 @@ const marquee: DemoTheme = {
       "'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     '--kui-typography-title-small-tracking': '0px',
     '--kui-typography-title-small-weight': '600',
-  },
+  }),
 }
 
 const neon: DemoTheme = {
   description:
     'Magenta and cyan on violet-black, heavy sans, fully rounded, lit by coloured glows rather than drop shadows.',
   label: 'Neon',
-  theme: {
+  theme: withKanso('dark', {
     '--kui-color-background': '#130f1a',
     '--kui-color-error': '#ffa098',
     '--kui-color-error-container': '#940015',
@@ -669,14 +672,14 @@ const neon: DemoTheme = {
     '--kui-typography-title-small-font':
       "'Roboto Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     '--kui-typography-title-small-weight': '600',
-  },
+  }),
 }
 
 const nordic: DemoTheme = {
   description:
     'Indigo and teal over a pale blue ground rather than a white one, set in light weights at open line heights, and rounded far enough that nothing on the page keeps a square corner.',
   label: 'Nordic',
-  theme: {
+  theme: withKanso('light', {
     '--kui-color-background': '#e2eefe',
     '--kui-color-error': '#a92e2e',
     '--kui-color-error-container': '#fed2cd',
@@ -807,14 +810,14 @@ const nordic: DemoTheme = {
     '--kui-typography-title-medium-weight': '500',
     '--kui-typography-title-small-font':
       "'Roboto Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-  },
+  }),
 }
 
 const poster: DemoTheme = {
   description:
     'Vermilion and ultramarine on a saturated yellow ground, set in a heavy grotesque at poster sizes, with square panels, pill controls, and shadows that are hard offsets rather than blur.',
   label: 'Poster',
-  theme: {
+  theme: withKanso('light', {
     '--kui-color-background': '#ffedab',
     '--kui-color-error': '#ab0b71',
     '--kui-color-error-container': '#ffa3cf',
@@ -974,14 +977,14 @@ const poster: DemoTheme = {
     '--kui-typography-weight-bold': '900',
     '--kui-typography-weight-medium': '700',
     '--kui-typography-weight-regular': '500',
-  },
+  }),
 }
 
 const terminal: DemoTheme = {
   description:
     'Phosphor green on near-black, monospaced throughout, square-cornered, with a ring in place of every shadow.',
   label: 'Terminal',
-  theme: {
+  theme: withKanso('dark', {
     '--kui-color-background': '#0e130f',
     '--kui-color-error': '#ffa098',
     '--kui-color-error-container': '#940015',
@@ -1120,7 +1123,65 @@ const terminal: DemoTheme = {
       "ui-monospace, 'SF Mono', 'Roboto Mono', Menlo, Consolas, monospace",
     '--kui-typography-title-small-font':
       "ui-monospace, 'SF Mono', 'Roboto Mono', Menlo, Consolas, monospace",
-  },
+  }),
+}
+
+// Kanso's own colours and shadows, which take a value per scheme like the
+// Material Design roles, read off the roles a scheme already states: each
+// Kanso token from the role the base maps onto it (AGENTS.md has the table),
+// so a scheme draws a Kanso component in its own palette. Caution has no
+// Material Design role and takes the default of the scheme the scheme is
+// drawn in. A token a scheme states itself wins.
+function withKanso(scheme: 'dark' | 'light', theme: KuiTheme): KuiTheme {
+  const fallback: Readonly<Partial<Record<string, string>>> =
+    scheme === 'dark' ? dark : light
+  const stated: Readonly<Partial<Record<string, string>>> = theme
+  const at = (property: string): string => {
+    const value = stated[property] ?? fallback[property]
+    if (value === undefined) throw new Error(`no default for ${property}`)
+    return value
+  }
+  const role = (name: string): string => at(`--kui-color-${name}`)
+  const shadow = (level: number): string => at(`--kui-shadow-elevation${level}`)
+  return {
+    '--kui-color-accent': role('primary'),
+    '--kui-color-accent-on-ink': role('inverse-primary'),
+    '--kui-color-accent-soft': role('primary-container'),
+    '--kui-color-caution': at('--kui-color-caution'),
+    '--kui-color-caution-soft': at('--kui-color-caution-soft'),
+    '--kui-color-caution-stripe': at('--kui-color-caution-stripe'),
+    '--kui-color-container': role('surface-container-highest'),
+    '--kui-color-critical': role('error'),
+    '--kui-color-critical-soft': role('error-container'),
+    '--kui-color-divider': role('outline-variant'),
+    '--kui-color-focus-ring': role('primary'),
+    '--kui-color-ink': role('on-surface'),
+    '--kui-color-ink-muted': role('on-surface-variant'),
+    '--kui-color-kanso-surface': role('surface-container-low'),
+    '--kui-color-negative-soft': role('negative-container'),
+    '--kui-color-on-accent': role('on-primary'),
+    '--kui-color-on-accent-soft': role('on-primary-container'),
+    '--kui-color-on-caution-soft': at('--kui-color-on-caution-soft'),
+    '--kui-color-on-critical': role('on-error'),
+    '--kui-color-on-critical-soft': role('on-error-container'),
+    '--kui-color-on-ink': role('inverse-on-surface'),
+    '--kui-color-on-negative-soft': role('on-negative-container'),
+    '--kui-color-on-positive-soft': role('on-positive-container'),
+    '--kui-color-on-spotlight': role('on-primary'),
+    '--kui-color-on-spotlight-button': role('primary'),
+    '--kui-color-on-spotlight-muted': role('on-primary'),
+    '--kui-color-paper': role('background'),
+    '--kui-color-positive-soft': role('positive-container'),
+    '--kui-color-spotlight': role('primary'),
+    '--kui-color-spotlight-button': role('on-primary'),
+    '--kui-color-spotlight-line': role('on-primary'),
+    '--kui-color-spotlight-tonal': at('--kui-color-spotlight-tonal'),
+    '--kui-color-surface-sunken': role('surface-variant'),
+    '--kui-shadow-kanso-1': shadow(1),
+    '--kui-shadow-kanso-2': shadow(2),
+    '--kui-shadow-kanso-3': shadow(3),
+    ...theme,
+  }
 }
 
 const demoThemes = {
