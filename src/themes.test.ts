@@ -103,6 +103,26 @@ describe.each(Object.entries(demoThemes))('the %s scheme', (_, { theme }) => {
     expect(THEMED.filter((property) => !(property in theme))).toEqual([])
   })
 
+  // Kanso's text on Kanso's grounds, read off the scheme's own roles: what a
+  // component that has moved to Kanso draws in this scheme.
+  it.each(
+    ['ink', 'ink-muted'].flatMap((text) =>
+      ['paper', 'kanso-surface', 'surface-sunken', 'container'].map(
+        (ground) => [text, ground] as const,
+      ),
+    ),
+  )('draws Kanso %s on %s at AA', (text, ground) => {
+    const colors: Readonly<Partial<Record<string, string>>> = theme
+    const foreground = colors[`--kui-color-${text}`]
+    const background = colors[`--kui-color-${ground}`]
+
+    expect(foreground).toMatch(/^#[\da-f]{6}$/u)
+    expect(background).toMatch(/^#[\da-f]{6}$/u)
+    expect(contrast(foreground ?? '', background ?? '')).toBeGreaterThanOrEqual(
+      AA,
+    )
+  })
+
   it('draws its inverse error at AA on its inverse surface', () => {
     const error = theme['--kui-color-inverse-error']
     const surface = theme['--kui-color-inverse-surface']

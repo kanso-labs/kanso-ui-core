@@ -1011,7 +1011,7 @@ const terminal: DemoTheme = {
     '--kui-color-on-secondary-fixed': '#001b1b',
     '--kui-color-on-secondary-fixed-variant': '#015657',
     '--kui-color-on-surface': '#dfe7e0',
-    '--kui-color-on-surface-variant': '#b3c2b6',
+    '--kui-color-on-surface-variant': '#b8c7bb',
     '--kui-color-on-tertiary': '#2a2924',
     '--kui-color-on-tertiary-container': '#eedea4',
     '--kui-color-on-tertiary-fixed': '#1c1600',

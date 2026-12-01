@@ -84,8 +84,12 @@ change against its base, kanso-ui-core's 20201bd, which `pull` finds itself.
   repository's to keep. A file whose `meta.repo` is not this repository, such
   as one kanso-ui wrote before the token half moved here, names no commit of
   this one. For that file the base is the commit of this repository whose build
-  is closest to it, and `pull` finds it and prints it. `--base <sha>` names the
-  commit instead.
+  is closest to it, and `pull` finds it and prints it. It prefers commits up to
+  the file's `meta.synced` date, and takes any commit when none is that old, as
+  for the live file, which kanso-ui wrote before the tokens moved here. It
+  refuses in a shallow clone, and when the closest commit differs from the file
+  in more than 50 fields, since neither leaves a commit it can trust as the
+  base. `--base <sha>` names the commit instead.
 - `tokens.mjs check` proves the two directions agree: a pull of an unedited
   build changes nothing, one edit of every kind lands where it should, and a
   repository edit the artifact never touched survives a pull. Run it after
@@ -96,6 +100,12 @@ change against its base, kanso-ui-core's 20201bd, which `pull` finds itself.
 Work in a scratch directory outside both repositories, `<dir>` below, with a
 checkout of kanso-labs/kanso-ui beside this one. Read artifact files with the
 Artifact tool's `read` and a `path`; never from a cached copy.
+
+**The sync needs this repository's full history.** A pull reads its base from
+the history, so a shallow clone, as `actions/checkout` and many sandboxes make
+by default, leaves it without one. Clone without `--depth`, or run
+`git fetch --unshallow` first. `pull` refuses a shallow clone rather than take
+the head as its base.
 
 1. **Read the artifact.** `project/design-system.json` and
    `project/tokens.json`. The sha in `tokens.json`'s `meta.ref` is the commit of

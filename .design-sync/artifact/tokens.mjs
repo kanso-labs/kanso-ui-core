@@ -16,7 +16,8 @@
 //       Proves the two directions agree: a pull of an unedited build changes
 //       nothing, and one edit of each kind lands where it should.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 
 const ROOT = new URL('../..', import.meta.url).pathname;
 const HERE = new URL('.', import.meta.url).pathname;
@@ -139,7 +140,7 @@ function shadowAt(src, ref) {
 const KANSO_GROUPS = [['voice', 'Voice'], ['plain', 'Interface'], ['mono', 'Figures']];
 
 /** The artifact's tokens.json for a token file and its notes. */
-export function toArtifact(src, notes, meta = {}) {
+export function toArtifact(src, notes, meta = {}, { lenient = false } = {}) {
   const usage = (name, fallback) => notes.tokens[name] ?? fallback;
   const light = src.semantic.light;
   const roles = [
@@ -190,8 +191,14 @@ export function toArtifact(src, notes, meta = {}) {
   const families = Object.fromEntries(['brand', 'plain', 'mono', 'voice'].filter((k) => k in src.typography.fontFamily).map((k) => [k, stack(src.typography.fontFamily[k].$value)]));
 
   const dims = (group, prefix, steps) => [
-    // A token file from before a step was added lacks it, and builds without it.
-    ...steps.filter((k) => k in src[group].component).map((k) => {
+    // A token file from before a step was added lacks it. Built as a pull's
+    // base, it builds without it; today's file has every step, or it is a
+    // mistake worth stopping on.
+    ...steps.filter((k) => {
+      if (k in src[group].component) return true;
+      if (lenient) return false;
+      throw new Error(`the token file has no ${group}.component.${k}`);
+    }).map((k) => {
       const name = `${prefix}-${kebab(k)}`;
       return { name, usage: usage(name, ''), value: src[group].primitive[leaf(src[group].component[k].$value)].$value };
     }),
@@ -410,7 +417,7 @@ function apply(key, raw, src, notes) {
 export function pull({ artifact, base, head }) {
   const src = clone(head.src);
   const notes = clone(head.notes);
-  const was = flatten(toArtifact(base.src, base.notes));
+  const was = flatten(toArtifact(base.src, base.notes, {}, { lenient: true }));
   const repo = flatten(toArtifact(head.src, head.notes));
   const now = flatten(artifact);
   const changed = [];
@@ -434,16 +441,34 @@ export function pull({ artifact, base, head }) {
 // The commit of this repository whose build the artifact is closest to: the
 // one an artifact written from another repository was last synced from, with
 // only the artifact's own edits between them. The newest wins a tie.
-function findBase(artifact, fallbackNotes) {
-  const shas = execFileSync('git', ['-C', ROOT, 'log', '--format=%H', '--', 'src/tokens/design.tokens.json', '.design-sync/artifact/notes.json'], { encoding: 'utf8' }).split('\n').filter(Boolean);
+//
+// It refuses rather than guess. In a shallow clone the commit the artifact
+// came from is missing, and the closest left would be the head itself, so a
+// pull would take the artifact's stale values for edits. Commits up to the
+// artifact's own `meta.synced` date come first. A file older than this
+// repository's history has none: the live artifact's, which kanso-ui wrote on
+// 2026-10-15, matches 20201bd, committed here on 2026-10-21, when the tokens
+// moved. For such a file every commit is a candidate. Either way a best match
+// that differs in more than MAX_BASE_DIFFERENCES fields is no base at all.
+const MAX_BASE_DIFFERENCES = 50;
+
+export function findBase(artifact, fallbackNotes, root = ROOT) {
+  const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
+    throw new Error('this clone is shallow, so the commit the artifact was synced from may be missing: fetch full history (git fetch --unshallow) or pass --base');
+  }
+  const synced = /^\d{4}-\d{2}-\d{2}$/.test(artifact.meta?.synced ?? '') ? artifact.meta.synced : undefined;
+  const log = (...until) => git('log', '--format=%H', ...until, '--', 'src/tokens/design.tokens.json', '.design-sync/artifact/notes.json').split('\n').filter(Boolean);
+  const before = synced ? log(`--until=${synced} 23:59:59`) : [];
+  const shas = before.length ? before : log();
   const now = flatten(artifact);
   let best;
   for (const sha of shas) {
-    const src = atRef(sha, 'src/tokens/design.tokens.json');
+    const src = atRef(sha, 'src/tokens/design.tokens.json', undefined, root);
     if (!src) continue;
     let built;
     try {
-      built = flatten(toArtifact(src, atRef(sha, '.design-sync/artifact/notes.json', fallbackNotes)));
+      built = flatten(toArtifact(src, atRef(sha, '.design-sync/artifact/notes.json', fallbackNotes, root), {}, { lenient: true }));
     } catch {
       continue;
     }
@@ -451,12 +476,16 @@ function findBase(artifact, fallbackNotes) {
     for (const key of new Set([...built.keys(), ...now.keys()])) if (built.get(key) !== now.get(key)) differences++;
     if (!best || differences < best.differences) best = { differences, sha: sha.slice(0, 7) };
   }
+  if (!best) throw new Error('no commit of this repository builds an artifact: pass --base');
+  if (best.differences > MAX_BASE_DIFFERENCES) {
+    throw new Error(`the closest commit, ${best.sha}, differs from the artifact in ${best.differences} fields, more than the ${MAX_BASE_DIFFERENCES} an artifact's own edits could explain: pass --base`);
+  }
   return best;
 }
 
-function atRef(sha, path, fallback) {
+function atRef(sha, path, fallback, root = ROOT) {
   try {
-    return JSON.parse(execFileSync('git', ['-C', ROOT, 'show', `${sha}:${path}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    return JSON.parse(execFileSync('git', ['-C', root, 'show', `${sha}:${path}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
   } catch {
     return fallback;
   }
@@ -622,6 +651,57 @@ function check() {
   moved.semantic.light.paper.$value = '#000001';
   const kept = pull({ artifact: built, base: head, head: { notes, src: moved } });
   if (kept.src.semantic.light.paper.$value !== '#000001' || kept.changed.length) fail.push('a repository edit was reverted by a pull');
+  // Today's file builds only whole: a step dropped by mistake stops the build,
+  // and only a pull's base, an older file, builds without it.
+  const dropped = clone(src);
+  delete dropped.spacing.component.xsPlus;
+  try {
+    toArtifact(dropped, notes);
+    fail.push('a step missing from the token file built without it');
+  } catch {
+    if (!toArtifact(dropped, notes, {}, { lenient: true })) fail.push('a base missing a step did not build');
+  }
+  // The base finder refuses rather than guess: in a shallow clone, before any
+  // commit the artifact could have come from, and when the closest commit is
+  // too far off to be its base.
+  const dir = mkdtempSync(`${tmpdir()}/tokens-check-`);
+  try {
+    const run = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=check', '-c', 'user.email=check@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd, stdio: 'ignore' });
+    const only = `${dir}/only-head`;
+    for (const path of ['src/tokens', '.design-sync/artifact']) mkdirSync(`${only}/${path}`, { recursive: true });
+    cpSync(TOKENS_PATH, `${only}/src/tokens/design.tokens.json`);
+    cpSync(NOTES_PATH, `${only}/.design-sync/artifact/notes.json`);
+    run(only, 'init', '-q');
+    // An older commit with five notes of its own, then the head, which an
+    // unedited build matches exactly.
+    const older = clone(notes);
+    for (const name of Object.keys(older.tokens).slice(0, 5)) older.tokens[name] = `${older.tokens[name]} Older.`;
+    writeFileSync(`${only}/.design-sync/artifact/notes.json`, JSON.stringify(older));
+    run(only, 'add', '.');
+    execFileSync('git', ['-c', 'user.name=check', '-c', 'user.email=check@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'older'], { cwd: only, env: { ...process.env, GIT_AUTHOR_DATE: '2020-01-01T12:00:00Z', GIT_COMMITTER_DATE: '2020-01-01T12:00:00Z' }, stdio: 'ignore' });
+    cpSync(NOTES_PATH, `${only}/.design-sync/artifact/notes.json`);
+    run(only, 'add', '.');
+    run(only, 'commit', '-q', '-m', 'head');
+    run(dir, 'clone', '-q', '--depth', '1', `file://${only}`, 'shallow');
+    const foreign = (synced) => ({ ...built, meta: { ...built.meta, ref: 'main@0000000', repo: 'kanso-labs/kanso-ui', synced } });
+    const refusal = (fn) => {
+      try {
+        fn();
+        return null;
+      } catch (error) {
+        return error.message;
+      }
+    };
+    if (!/shallow/.test(refusal(() => findBase(foreign(undefined), notes, `${dir}/shallow`)) ?? '')) fail.push('the base finder took a base in a shallow clone');
+    if (findBase(foreign('2021-01-01'), notes, only).differences !== 5) fail.push('the base finder took a commit newer than the artifact');
+    if (findBase(foreign('2019-01-01'), notes, only).differences !== 0) fail.push('the base finder found no base for an artifact older than the history');
+    const far = foreign(undefined);
+    far.color = { ...far.color, tokens: far.color.tokens.map((t) => ({ ...t, usage: `${t.usage} Edited.` })) };
+    if (!/differs from the artifact/.test(refusal(() => findBase(far, notes, only)) ?? '')) fail.push('the base finder took a commit too far from the artifact');
+    if (findBase(foreign(undefined), notes, only).differences !== 0) fail.push('the base finder missed the commit an unedited artifact came from');
+  } finally {
+    rmSync(dir, { force: true, recursive: true });
+  }
   if (fail.length) {
     console.error(fail.join('\n'));
     process.exit(1);
