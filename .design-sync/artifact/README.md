@@ -62,9 +62,11 @@ roles components read today:
   `kui-shadow-kanso-1` to `3`, each a value per scheme.
 
 A file built before the base moved to Kanso, with the Material Design palette
-tones in it, still pulls cleanly: `toArtifact` builds the old shape from an old
-token file exactly, so the first sync after the move finds no edit it did not
-make.
+tones in it, still pulls cleanly. `toArtifact` builds the old shape exactly from
+an old token file, skipping a step the file does not have yet, such as the icon
+sizes before they were added. So a pull finds only the edits the artifact made.
+The live artifact's file is kanso-ui's from 2026-10-15, and it pulls with no
+change against its base, kanso-ui-core's 20201bd, which `pull` finds itself.
 
 ## The script
 
@@ -79,9 +81,11 @@ make.
   wins), and what has no place in the token file (`unmapped`), such as a colour
   added in the page, or an edit to a Material Design palette tone, which the
   token file no longer has. A field the artifact left as it was is the
-  repository's to keep.
-  `--base <sha>` names the commit instead, which a file whose `meta.repo` is not
-  this repository needs.
+  repository's to keep. A file whose `meta.repo` is not this repository, such
+  as one kanso-ui wrote before the token half moved here, names no commit of
+  this one. For that file the base is the commit of this repository whose build
+  is closest to it, and `pull` finds it and prints it. `--base <sha>` names the
+  commit instead.
 - `tokens.mjs check` proves the two directions agree: a pull of an unedited
   build changes nothing, one edit of every kind lands where it should, and a
   repository edit the artifact never touched survives a pull. Run it after

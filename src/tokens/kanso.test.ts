@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { kansoAsRole, kansoFromDefault, kansoFromRole } from '../kanso-roles.ts'
 import { daily, dark, light } from './defaults.ts'
 import source from './design.tokens.json' with { type: 'json' }
 
@@ -98,10 +99,10 @@ const REMAP: Readonly<Record<string, string>> = {
   'surface-bright': 'kanso-surface',
   'surface-container': 'kanso-surface',
   'surface-container-high': 'kanso-surface',
-  'surface-container-highest': 'container',
+  'surface-container-highest': 'surface-sunken',
   'surface-container-low': 'kanso-surface',
   'surface-container-lowest': 'kanso-surface',
-  'surface-dim': 'container',
+  'surface-dim': 'paper',
   'surface-tint': 'accent',
   'surface-variant': 'surface-sunken',
   tertiary: 'accent-soft',
@@ -146,6 +147,61 @@ const PAIRS: readonly (readonly [string, string, number])[] = [
   ['outline', 'paper', NON_TEXT],
   ['outline', 'kanso-surface', NON_TEXT],
   ['focus-ring', 'paper', NON_TEXT],
+]
+
+// The Material Design pairs today's components draw, read off kanso-ui's and
+// react-native-kanso-ui's stylesheets: text and icons on the grounds and fills
+// they sit on, and the boundaries and indicators that have to be seen. The
+// roles take Kanso's values, so these are what a component renders in until
+// it moves to Kanso's own tokens.
+const ROLE_GROUNDS = [
+  'surface',
+  'surface-container-lowest',
+  'surface-container-low',
+  'surface-container',
+  'surface-container-high',
+  'surface-container-highest',
+  'surface-variant',
+]
+const FILLS = [
+  'primary',
+  'primary-container',
+  'secondary',
+  'secondary-container',
+  'tertiary',
+  'tertiary-container',
+  'error',
+  'error-container',
+  'positive',
+  'positive-container',
+  'negative',
+  'negative-container',
+]
+const onOf = (fill: string) => `on-${fill}`
+const ROLE_PAIRS: readonly (readonly [string, string, number])[] = [
+  ...ROLE_GROUNDS.flatMap((ground) => [
+    ['on-surface', ground, TEXT] as const,
+    ['on-surface-variant', ground, TEXT] as const,
+    // A field's resting boundary, a switch's off handle, a checkbox's box.
+    ['outline', ground, NON_TEXT] as const,
+  ]),
+  ...FILLS.map((fill) => [onOf(fill), fill, TEXT] as const),
+  ['inverse-on-surface', 'inverse-surface', TEXT],
+  ['inverse-primary', 'inverse-surface', TEXT],
+  ['inverse-error', 'inverse-surface', TEXT],
+  // Text buttons, links and a selected item's label.
+  ['primary', 'surface', TEXT],
+  ['primary', 'surface-container-low', TEXT],
+  ['primary', 'surface-container-highest', TEXT],
+  ['primary', 'primary-container', TEXT],
+  ['secondary', 'secondary-container', TEXT],
+  // Supporting text under an invalid field, filled or outlined.
+  ['error', 'surface', TEXT],
+  ['error', 'surface-container-highest', TEXT],
+  ['positive', 'surface', TEXT],
+  ['negative', 'surface', TEXT],
+  // The focus ring kanso-ui draws in secondary.
+  ['secondary', 'surface', NON_TEXT],
 ]
 
 function contrast(first: Rgba, second: Rgba): number {
@@ -227,6 +283,40 @@ describe.each([
       expect(ratioOf(scheme, foreground, ground)).toBeGreaterThanOrEqual(bar)
     },
   )
+
+  it.each(ROLE_PAIRS)(
+    'draws the role %s on %s at %d:1 or more',
+    (foreground, ground, bar) => {
+      expect(ratioOf(scheme, foreground, ground)).toBeGreaterThanOrEqual(bar)
+    },
+  )
+})
+
+// The demo schemes read each Kanso colour off a Material Design role, the
+// remap backwards: a Kanso colour taken from a role the remap sends elsewhere
+// would draw a demo scheme's component in the wrong colour.
+describe('the roles the demo schemes read Kanso off', () => {
+  it('are the remap, read backwards', () => {
+    expect(
+      Object.entries(kansoFromRole).filter(
+        ([kanso, role]) => REMAP[role] !== kanso,
+      ),
+    ).toEqual([])
+  })
+
+  it('cover every Kanso colour a role does not share a name with', () => {
+    // The names a Material Design role holds already, at Kanso's value.
+    const shared = new Set(['negative', 'outline', 'positive', 'scrim'])
+    const covered = [
+      ...Object.keys(kansoFromRole),
+      ...Object.keys(kansoAsRole),
+      ...kansoFromDefault,
+    ]
+
+    expect(covered.toSorted()).toEqual(
+      KANSO.filter((name) => !shared.has(name)).toSorted(),
+    )
+  })
 })
 
 // A token file key as the name its property takes: `onAccentSoft` is

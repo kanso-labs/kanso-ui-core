@@ -245,7 +245,7 @@
         "$value": "{semantic.light.kansoSurface}"
       },
       "surfaceContainerHighest": {
-        "$value": "{semantic.light.container}"
+        "$value": "{semantic.light.surfaceSunken}"
       },
       "surfaceContainerLow": {
         "$value": "{semantic.light.kansoSurface}"
@@ -254,7 +254,7 @@
         "$value": "{semantic.light.kansoSurface}"
       },
       "surfaceDim": {
-        "$value": "{semantic.light.container}"
+        "$value": "{semantic.light.paper}"
       },
       "surfaceSunken": {
         "$value": "#f0f0f0"
@@ -520,7 +520,7 @@
         "$value": "{semantic.dark.kansoSurface}"
       },
       "surfaceContainerHighest": {
-        "$value": "{semantic.dark.container}"
+        "$value": "{semantic.dark.surfaceSunken}"
       },
       "surfaceContainerLow": {
         "$value": "{semantic.dark.kansoSurface}"
@@ -529,7 +529,7 @@
         "$value": "{semantic.dark.kansoSurface}"
       },
       "surfaceDim": {
-        "$value": "{semantic.dark.container}"
+        "$value": "{semantic.dark.paper}"
       },
       "surfaceSunken": {
         "$value": "#262626"

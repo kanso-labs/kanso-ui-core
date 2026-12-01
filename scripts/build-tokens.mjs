@@ -653,7 +653,11 @@ ${themeBlock(properties, 1)}
  * property at the one value it has in both.
  */
 const dark: Required<KuiTheme> = {
-${themeBlock(properties, 2)}
+  ...light,
+${themeBlock(
+  properties.filter(([, light, dark]) => light !== dark),
+  2,
+)}
 }
 
 /**
@@ -671,18 +675,21 @@ ${products
 /**
  * ${pascalCase(product)}'s theme: every property at its value in each scheme, with
  * the product roles in ${pascalCase(product)}'s colour and every colour that follows them.
- * Hand \`${product}.light\` or \`${product}.dark\` to \`ThemeScope\` for the scheme in use, or
- * put the \`${productSelector(product).slice(1)}\` class from \`tokens.css\` on the element.
+ * The \`${productSelector(product).slice(1)}\` class in \`tokens.css\` follows the reader's
+ * \`prefers-color-scheme\` only; a page that pins its scheme hands
+ * \`${product}.light\` or \`${product}.dark\` to \`ThemeScope\` for the scheme it pins.
  */
 const ${product}: {
   readonly dark: Required<KuiTheme>
   readonly light: Required<KuiTheme>
 } = {
   dark: {
-${productBlock(properties, productEntries(allTokens, product), 2)}
+    ...dark,
+${productBlock(productEntries(allTokens, product), 2)}
   },
   light: {
-${productBlock(properties, productEntries(allTokens, product), 1)}
+    ...light,
+${productBlock(productEntries(allTokens, product), 1)}
   },
 }
 `,
@@ -706,15 +713,11 @@ async function prettify(filename, source) {
   return code
 }
 
-// A product's map in one scheme: every property, the product's value where
-// it has one of its own.
-/** @param {ThemedEntry[]} properties @param {ThemedEntry[]} own @param {1 | 2} index @returns {string} */
-function productBlock(properties, own, index) {
-  const byName = new Map(own.map((entry) => [entry[0], entry]))
-  return themeBlock(
-    properties.map((entry) => byName.get(entry[0]) ?? entry),
-    index,
-  )
+// A product's own values in one scheme, which its map spreads over the
+// defaults of that scheme.
+/** @param {ThemedEntry[]} own @param {1 | 2} index @returns {string} */
+function productBlock(own, index) {
+  return themeBlock(own, index)
     .split('\n')
     .map((line) => `  ${line}`)
     .join('\n')

@@ -105,10 +105,9 @@ takes, in the same scheme. `src/tokens/kanso.test.ts` pins this table:
 
 | Role                                                                                         | Kanso token                                                    |
 | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `background`, `surface`                                                                      | `paper`                                                        |
+| `background`, `surface`, `surface-dim`                                                       | `paper`                                                        |
 | `surface-container-lowest`, `-low`, `surface-container`, `-high`, `surface-bright`           | `kanso-surface`                                                |
-| `surface-container-highest`, `surface-dim`                                                   | `container`                                                    |
-| `surface-variant`                                                                            | `surface-sunken`                                               |
+| `surface-container-highest`, `surface-variant`                                               | `surface-sunken`                                               |
 | `on-surface`, `on-background`                                                                | `ink`                                                          |
 | `on-surface-variant`                                                                         | `ink-muted`                                                    |
 | `outline`                                                                                    | `outline`                                                      |
@@ -153,12 +152,39 @@ the product's roles in place of the base's and publishes what changes twice:
   scheme under `prefers-color-scheme` as `:root` is. On the web Daily puts that
   one class on `<html>`.
 - `daily.light` and `daily.dark` from the main entry, every property in each
-  scheme with Daily's colours in. On native, or with a pinned scheme, Daily
-  hands `daily[scheme]` to `ThemeScope`.
+  scheme with Daily's colours in, written as the defaults of that scheme spread
+  under Daily's own values. On native Daily hands `daily[scheme]` to
+  `ThemeScope`.
 
-`src/tokens/kanso.test.ts` checks every pair Kanso's usage notes name, text on
-its grounds and each `on-…` on its fill, at 4.5:1 for text and 3:1 for the rest,
-in light and dark, for the base and for Daily.
+**The class follows only `prefers-color-scheme`.** A page that pins its scheme
+against the reader's, such as one with kanso-ui's `colorScheme.dark` on a light
+device, gets Daily's light values on dark grounds from it. Such a page leaves
+the class off and switches with the maps: it hands `daily.light` or
+`daily.dark`, for the scheme it pins, to `ThemeScope`, or declares only the
+colours that differ from the defaults of that scheme on the pinned element.
+kanso-ui's bump can instead generate Daily as a StyleX `createTheme` over its
+colour defaults, the way its scheme classes are, so that it follows a pin by
+itself.
+
+**The roles are literals in `tokens.css`**, not references to the Kanso tokens
+they alias: `--kui-color-primary` is `#1a1a1a`, not `var(--kui-color-accent)`.
+The aliasing happens when the file is built. Overriding `--kui-color-accent` on
+a page therefore moves only what reads the accent itself, and every component
+reads `primary` today. A theme moves the roles it means to move, as the Daily
+class does.
+
+`src/tokens/kanso.test.ts` checks colour contrast against WCAG 2, 4.5:1 for text
+and 3:1 for the rest, in light and dark, for the base and for Daily. It checks
+two sets of pairs:
+
+- every pair Kanso's usage notes name: text on its grounds, and each `on-…` on
+  its fill;
+- the Material Design pairs that kanso-ui's and react-native-kanso-ui's
+  stylesheets draw today, `outline` and `on-surface-variant` on every surface
+  and container among them.
+
+The demo schemes read their Kanso colours off the roles listed in
+`src/kanso-roles.ts`, and the same test holds that list to the remap.
 
 **`./tokens.css` takes a `types` condition**, pointing at an empty
 `dist/stylesheet.d.ts` that tsdown writes, as kanso-ui's does. Without it a
@@ -185,6 +211,11 @@ Three things follow from how it works:
   `meta.ref` names, so a repository edit it never touched is kept; where both
   sides changed one value, the artifact's lands and the pull request names the
   clash.
+- **A file another repository wrote still pulls.** The artifact's `tokens.json`
+  names, in `meta.repo` and `meta.ref`, the commit it was last synced from. A
+  file kanso-ui wrote, before the token half moved here, names a commit of
+  kanso-ui. For such a file `pull` finds the base itself: the commit of this
+  repository whose build is closest to the file, which it prints.
 - **A usage note lives in `notes.json`**, since the token file has no field for
   one. A note edited in the artifact comes back into that file, and a note
   written here reaches the artifact on the next sync.

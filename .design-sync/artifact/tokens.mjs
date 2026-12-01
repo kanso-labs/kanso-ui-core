@@ -190,7 +190,8 @@ export function toArtifact(src, notes, meta = {}) {
   const families = Object.fromEntries(['brand', 'plain', 'mono', 'voice'].filter((k) => k in src.typography.fontFamily).map((k) => [k, stack(src.typography.fontFamily[k].$value)]));
 
   const dims = (group, prefix, steps) => [
-    ...steps.map((k) => {
+    // A token file from before a step was added lacks it, and builds without it.
+    ...steps.filter((k) => k in src[group].component).map((k) => {
       const name = `${prefix}-${kebab(k)}`;
       return { name, usage: usage(name, ''), value: src[group].primitive[leaf(src[group].component[k].$value)].$value };
     }),
@@ -430,6 +431,29 @@ export function pull({ artifact, base, head }) {
   return { changed, clashes, notes, src, unmapped };
 }
 
+// The commit of this repository whose build the artifact is closest to: the
+// one an artifact written from another repository was last synced from, with
+// only the artifact's own edits between them. The newest wins a tie.
+function findBase(artifact, fallbackNotes) {
+  const shas = execFileSync('git', ['-C', ROOT, 'log', '--format=%H', '--', 'src/tokens/design.tokens.json', '.design-sync/artifact/notes.json'], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  const now = flatten(artifact);
+  let best;
+  for (const sha of shas) {
+    const src = atRef(sha, 'src/tokens/design.tokens.json');
+    if (!src) continue;
+    let built;
+    try {
+      built = flatten(toArtifact(src, atRef(sha, '.design-sync/artifact/notes.json', fallbackNotes)));
+    } catch {
+      continue;
+    }
+    let differences = 0;
+    for (const key of new Set([...built.keys(), ...now.keys()])) if (built.get(key) !== now.get(key)) differences++;
+    if (!best || differences < best.differences) best = { differences, sha: sha.slice(0, 7) };
+  }
+  return best;
+}
+
 function atRef(sha, path, fallback) {
   try {
     return JSON.parse(execFileSync('git', ['-C', ROOT, 'show', `${sha}:${path}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
@@ -622,9 +646,13 @@ if (cmd === 'build') {
   // written it; a file written from another repository names a commit that
   // is not here.
   const fromHere = artifact.meta?.repo === REPO;
-  const baseSha = flag('--base') ?? (fromHere ? /@([0-9a-f]{7,40})$/.exec(artifact.meta?.ref ?? '')?.[1] : undefined);
-  if (!baseSha) throw new Error(fromHere ? 'no --base and no sha in the artifact meta.ref' : `the artifact was last synced from ${artifact.meta?.repo}@${artifact.meta?.ref}: pass --base with the commit of this repository whose design.tokens.json matches that one`);
   const head = { notes: readJson(NOTES_PATH), src: readJson(TOKENS_PATH) };
+  // A file another repository wrote, such as kanso-ui before the token half
+  // moved here, names no commit of this one, so the base is found instead.
+  const found = flag('--base') || fromHere ? undefined : findBase(artifact, head.notes);
+  const baseSha = flag('--base') ?? (fromHere ? /@([0-9a-f]{7,40})$/.exec(artifact.meta?.ref ?? '')?.[1] : found?.sha);
+  if (!baseSha) throw new Error(fromHere ? 'no --base and no sha in the artifact meta.ref' : 'no commit of this repository builds anything like the artifact: pass --base');
+  if (found) console.error(`base: ${found.sha}, the commit whose build is closest to the artifact (${found.differences} fields differ)`);
   const base = { notes: atRef(baseSha, '.design-sync/artifact/notes.json', head.notes), src: atRef(baseSha, 'src/tokens/design.tokens.json') };
   if (!base.src) throw new Error(`cannot read design.tokens.json at ${baseSha}`);
   const r = pull({ artifact, base, head });

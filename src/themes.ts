@@ -1,5 +1,6 @@
 import type { KuiTheme } from './tokens/defaults.ts'
 
+import { kansoAsRole, kansoFromDefault, kansoFromRole } from './kanso-roles.ts'
 import { dark, light } from './tokens/defaults.ts'
 
 // The demo schemes both libraries' Storybooks render, published from one place
@@ -1127,11 +1128,9 @@ const terminal: DemoTheme = {
 }
 
 // Kanso's own colours and shadows, which take a value per scheme like the
-// Material Design roles, read off the roles a scheme already states: each
-// Kanso token from the role the base maps onto it (AGENTS.md has the table),
-// so a scheme draws a Kanso component in its own palette. Caution has no
-// Material Design role and takes the default of the scheme the scheme is
-// drawn in. A token a scheme states itself wins.
+// Material Design roles, read off the roles a scheme already states, as
+// src/kanso-roles.ts lists them, so a scheme draws a Kanso component in its
+// own palette. A token a scheme states itself wins.
 function withKanso(scheme: 'dark' | 'light', theme: KuiTheme): KuiTheme {
   const fallback: Readonly<Partial<Record<string, string>>> =
     scheme === 'dark' ? dark : light
@@ -1144,39 +1143,17 @@ function withKanso(scheme: 'dark' | 'light', theme: KuiTheme): KuiTheme {
   const role = (name: string): string => at(`--kui-color-${name}`)
   const shadow = (level: number): string => at(`--kui-shadow-elevation${level}`)
   return {
-    '--kui-color-accent': role('primary'),
-    '--kui-color-accent-on-ink': role('inverse-primary'),
-    '--kui-color-accent-soft': role('primary-container'),
-    '--kui-color-caution': at('--kui-color-caution'),
-    '--kui-color-caution-soft': at('--kui-color-caution-soft'),
-    '--kui-color-caution-stripe': at('--kui-color-caution-stripe'),
-    '--kui-color-container': role('surface-container-highest'),
-    '--kui-color-critical': role('error'),
-    '--kui-color-critical-soft': role('error-container'),
-    '--kui-color-divider': role('outline-variant'),
-    '--kui-color-focus-ring': role('primary'),
-    '--kui-color-ink': role('on-surface'),
-    '--kui-color-ink-muted': role('on-surface-variant'),
-    '--kui-color-kanso-surface': role('surface-container-low'),
-    '--kui-color-negative-soft': role('negative-container'),
-    '--kui-color-on-accent': role('on-primary'),
-    '--kui-color-on-accent-soft': role('on-primary-container'),
-    '--kui-color-on-caution-soft': at('--kui-color-on-caution-soft'),
-    '--kui-color-on-critical': role('on-error'),
-    '--kui-color-on-critical-soft': role('on-error-container'),
-    '--kui-color-on-ink': role('inverse-on-surface'),
-    '--kui-color-on-negative-soft': role('on-negative-container'),
-    '--kui-color-on-positive-soft': role('on-positive-container'),
-    '--kui-color-on-spotlight': role('on-primary'),
-    '--kui-color-on-spotlight-button': role('primary'),
-    '--kui-color-on-spotlight-muted': role('on-primary'),
-    '--kui-color-paper': role('background'),
-    '--kui-color-positive-soft': role('positive-container'),
-    '--kui-color-spotlight': role('primary'),
-    '--kui-color-spotlight-button': role('on-primary'),
-    '--kui-color-spotlight-line': role('on-primary'),
-    '--kui-color-spotlight-tonal': at('--kui-color-spotlight-tonal'),
-    '--kui-color-surface-sunken': role('surface-variant'),
+    ...Object.fromEntries(
+      Object.entries({ ...kansoFromRole, ...kansoAsRole }).map(
+        ([kanso, from]) => [`--kui-color-${kanso}`, role(from)],
+      ),
+    ),
+    ...Object.fromEntries(
+      kansoFromDefault.map((kanso) => [
+        `--kui-color-${kanso}`,
+        at(`--kui-color-${kanso}`),
+      ]),
+    ),
     '--kui-shadow-kanso-1': shadow(1),
     '--kui-shadow-kanso-2': shadow(2),
     '--kui-shadow-kanso-3': shadow(3),
