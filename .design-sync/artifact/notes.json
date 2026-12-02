@@ -64,7 +64,7 @@
       "usage": "Running text in documentation and long descriptions."
     },
     "t-body-small": {
-      "sample": "You and Marina · split equally",
+      "sample": "Shared with Ada and Grace",
       "usage": "Compact body text on the web and in dense rows."
     },
     "t-body-strong": {
@@ -72,7 +72,7 @@
       "usage": "The title line of a list row or a table's main column."
     },
     "t-caption": {
-      "sample": "7-day average 133,68",
+      "sample": "7-day average 133.68",
       "usage": "Captions under figures, helper text, navigation labels."
     },
     "t-display": {
@@ -80,11 +80,11 @@
       "usage": "The page title on wide windows (web, tablets)."
     },
     "t-figure": {
-      "sample": "+106,20",
+      "sample": "+106.20",
       "usage": "Amounts and counts at the end of a row, in tables, in meters. Tabular, so columns line up."
     },
     "t-figure-large": {
-      "sample": "R$ 69,30",
+      "sample": "1,240.50",
       "usage": "A figure that leads a card on the web when the voice face is too soft."
     },
     "t-figure-small": {
@@ -96,7 +96,7 @@
       "usage": "The page title on phones; the spotlight title on wide windows."
     },
     "t-hero": {
-      "sample": "R$ 241,86",
+      "sample": "241.86",
       "usage": "The one number that matters on a screen: a balance, a time left. One per screen."
     },
     "t-label": {
@@ -104,7 +104,7 @@
       "usage": "Labels above fields and figures, eyebrows, the date line above a page title."
     },
     "t-label-strong": {
-      "sample": "Mark as taken",
+      "sample": "Mark as done",
       "usage": "Button labels, card titles, the selected segment."
     },
     "t-section": {
@@ -112,7 +112,7 @@
       "usage": "Section titles inside a page, dialog titles, empty-state titles."
     },
     "t-title": {
-      "sample": "Omega 3",
+      "sample": "Weekly review",
       "usage": "The spotlight card's title on phones."
     },
     "titleLarge": {
@@ -129,27 +129,27 @@
     }
   },
   "tokens": {
-    "daily-accent": "The product colour, here Daily's ai (藍), an indigo. Spend it on the one highlighted action per screen, the now marker, meter fills, the selection bar of the navigation pane, links and the focus ring. As text on paper and surface: 7.3 and 7.6:1 in light; 9.0 and 8.2:1 in dark. Each product sets its own (see Product colours).",
+    "daily-accent": "The product colour, here Daily's ai (藍), an indigo. Spend it on the one highlighted action per screen, the timeline's now mark, meter fills, the selection bar of the navigation pane, links and the focus ring. As text on paper and surface: 7.3 and 7.6:1 in light; 9.0 and 8.2:1 in dark. Each product sets its own (see Product colours).",
     "daily-accent-on-ink": "The product colour where the ground is ink: the action of a snackbar, its focus ring, a link on an ink band (k-link--on-ink). 8.4:1 on ink in light, 6.5:1 in dark.",
     "daily-accent-soft": "Quiet accent fills: a selected list row, the accent badge, a persona avatar that needs the product colour.",
     "daily-on-accent": "Text and icons on accent fills: 7.6:1 in light, 7.7:1 in dark. Dark text in dark, because the dark accent is light.",
     "daily-on-accent-soft": "Text and icons on accent-soft: 9.5:1 in light, 9.6:1 in dark.",
     "daily-on-spotlight": "Titles, icons and the focus ring on spotlight: 7.6:1 in light, 9.4:1 in dark.",
     "daily-on-spotlight-button": "Label of the main action inside the spotlight card: 11.1:1 in light, 11.6:1 in dark.",
-    "daily-on-spotlight-muted": "Supporting text on spotlight (the eyebrow, the dose and time): 5.5:1 in light, 6.6:1 in dark.",
+    "daily-on-spotlight-muted": "Supporting text on spotlight (the eyebrow, the details and time): 5.5:1 in light, 6.6:1 in dark.",
     "daily-spotlight": "The spotlight card: the one thing that needs the person now. One per screen, never a decoration.",
     "daily-spotlight-button": "The main action inside the spotlight card: a paper pill.",
     "daily-spotlight-line": "The border of an outlined button inside the spotlight card: 3.8:1 on spotlight.",
     "daily-spotlight-tonal": "Secondary buttons inside the spotlight card; their label is on-spotlight (5.2:1 in light, 6.5:1 in dark).",
-    "kui-color-accent": "The product colour: the one highlighted action per screen, the now marker, meter fills, the navigation pane's selection bar, links and the focus ring. The base is ink, since the brand has no colour of its own (16.7 and 17.4:1 on paper and surface in light; 15.9 and 14.4:1 in dark); a product sets its own, as Daily's theme does.",
+    "kui-color-accent": "The product colour: the one highlighted action per screen, the timeline's now mark, meter fills, the navigation pane's selection bar, links and the focus ring. The base is ink, since the brand has no colour of its own (16.7 and 17.4:1 on paper and surface in light; 15.9 and 14.4:1 in dark); a product sets its own, as Daily's theme does.",
     "kui-color-accent-on-ink": "The product colour where the ground is ink: the action of a snackbar, its focus ring, a link on an ink band. The base is on-ink: 16.7:1 on ink in light, 15.9:1 in dark.",
     "kui-color-accent-soft": "Quiet accent fills: a selected list row, the accent badge, a persona avatar that needs the product colour. The base is container.",
     "kui-color-background": "The page behind every surface, from the older role set; the same tone as `kui-color-surface`, which components use instead. Kanso: `kui-color-paper`.",
     "kui-color-caution": "Late and needs attention: the late mark, the attention icon, short text such as '1 late'. On paper and surface: 4.6 and 4.8:1 in light; 11.0 and 10.0:1 in dark. Always with a word or an icon too.",
     "kui-color-caution-soft": "Fill of the late badge and the caution inline alert. The caution icon on it holds 4.0:1 in light and 7.6:1 in dark.",
     "kui-color-caution-stripe": "The second colour of the late hatch inside a meter, between caution stripes. A pattern only, never text.",
-    "kui-color-container": "Tonal fills: the tonal button, a meter's empty track, a persona or group avatar without a person's own colour, the neutral badge.",
-    "kui-color-critical": "Validation errors and destructive actions only, kept apart from negative so a debt never reads as a broken field. On paper and surface: 6.3 and 6.5:1 in light; 11.0 and 10.0:1 in dark.",
+    "kui-color-container": "Tonal fills: the tonal button, a meter's empty track, a persona or team avatar without a person's own colour, the neutral badge.",
+    "kui-color-critical": "Validation errors and destructive actions only, kept apart from negative so a negative balance never reads as a broken field. On paper and surface: 6.3 and 6.5:1 in light; 11.0 and 10.0:1 in dark.",
     "kui-color-critical-soft": "Fill of the critical inline alert.",
     "kui-color-divider": "Hairlines between list rows and table rows, and decorative borders. Never the only boundary of a control: controls take outline.",
     "kui-color-error": "Validation errors: an invalid field's outline, its supporting text and the error badge. Kanso: `kui-color-critical`.",
@@ -162,7 +162,7 @@
     "kui-color-inverse-primary": "Primary actions on `kui-color-inverse-surface`, such as a snackbar's action. Kanso: `kui-color-accent-on-ink`.",
     "kui-color-inverse-surface": "Surfaces that contrast with the page: snackbars, plain tooltips, the slider's value label. Kanso: `kui-color-ink`.",
     "kui-color-kanso-surface": "Cards, sheets, dialogs, menus, the navigation bar and the selected item of the navigation pane: anything lifted one step off paper. Pair it with shadow-1 or a higher shadow.",
-    "kui-color-negative": "Money the person owes and losses, never errors. On paper and surface: 6.2 and 6.5:1 in light; 11.0 and 10.0:1 in dark. Amounts also carry a − sign; a plain debt between friends stays ink.",
+    "kui-color-negative": "Negative balances and losses, never errors. On paper and surface: 6.2 and 6.5:1 in light; 11.0 and 10.0:1 in dark. Amounts also carry a − sign; a balance that is neither a gain nor a loss stays ink.",
     "kui-color-negative-container": "A quieter negative fill: a negative `Tag`, a negative avatar mark. Kanso: `kui-color-negative-soft`.",
     "kui-color-negative-soft": "Fill of the negative badge.",
     "kui-color-on-accent": "Text and icons on accent fills. The base is on-ink: 16.7:1 in light, 15.9:1 in dark.",
@@ -190,7 +190,7 @@
     "kui-color-on-secondary-fixed-variant": "Lower-emphasis text and icons on `kui-color-secondary-fixed`. Kanso: `kui-color-on-accent-soft`.",
     "kui-color-on-spotlight": "Titles, icons and the focus ring on spotlight: 17.4:1 in light, 14.0:1 in dark on the base spotlight.",
     "kui-color-on-spotlight-button": "Label of the main action inside the spotlight card, on its paper pill: ink in both schemes, 16.7:1 in light and 17.4:1 in dark.",
-    "kui-color-on-spotlight-muted": "Supporting text on spotlight (the eyebrow, the dose and time): 11.4:1 in light and 9.6:1 in dark on the base spotlight.",
+    "kui-color-on-spotlight-muted": "Supporting text on spotlight (the eyebrow, the details and time): 11.4:1 in light and 9.6:1 in dark on the base spotlight.",
     "kui-color-on-surface": "Body text, headings and icons on every surface and surface container. Kanso: `kui-color-ink`.",
     "kui-color-on-surface-variant": "Secondary text, supporting lines, placeholder text and inactive icons, on every surface and surface container. Kanso: `kui-color-ink-muted`.",
     "kui-color-on-tertiary": "Text and icons on `kui-color-tertiary`. Kanso: `kui-color-on-accent-soft`.",
@@ -199,8 +199,8 @@
     "kui-color-on-tertiary-fixed-variant": "Lower-emphasis text and icons on `kui-color-tertiary-fixed`. Kanso: `kui-color-on-accent-soft`.",
     "kui-color-outline": "Boundaries of controls: text fields, the outlined button, checkboxes, radios, the switch track when off, a chip when not selected, the selected segment. 3.3:1 on paper and 3.5:1 on surface in light; 5.6:1 on paper and 5.1:1 on surface in dark.",
     "kui-color-outline-variant": "Dividers and decorative borders: `Separator`, an outlined card, table rules, tab rules; never alone on a control. Kanso: `kui-color-divider`.",
-    "kui-color-paper": "The page itself: the ground every screen is painted on. Brand paper in light, night in dark. Lists and the day's rows sit flat on it.",
-    "kui-color-positive": "Done, and money owed to the person. Text and icons on paper and surface: 6.3 and 6.5:1 in light; 10.9 and 9.9:1 in dark. Amounts also carry a + sign.",
+    "kui-color-paper": "The page itself: the ground every screen is painted on. Brand paper in light, night in dark. Lists and timeline rows sit flat on it.",
+    "kui-color-positive": "Done, and positive balances. Text and icons on paper and surface: 6.3 and 6.5:1 in light; 10.9 and 9.9:1 in dark. Amounts also carry a + sign.",
     "kui-color-positive-container": "A quieter positive fill: a positive `Tag`, a positive avatar mark. Kanso: `kui-color-positive-soft`.",
     "kui-color-positive-soft": "Fill of the positive badge and the positive inline alert.",
     "kui-color-primary": "High-emphasis fills: filled buttons, the active indicator, focus rings, a selected control. Text in `kui-color-on-primary` sits on it. Kanso: `kui-color-accent`.",
@@ -238,7 +238,7 @@
     "kui-radius-kanso-lg": "The FAB and the cards of a dense web grid.",
     "kui-radius-kanso-md": "Text fields, menus, snackbars, inline alerts and navigation pane items.",
     "kui-radius-kanso-pill": "Every button, chip, badge, segmented control and the search field.",
-    "kui-radius-kanso-sm": "Tooltips, group avatars, small thumbnails.",
+    "kui-radius-kanso-sm": "Tooltips, team avatars, small thumbnails.",
     "kui-radius-kanso-xl": "Cards on the web.",
     "kui-radius-kanso-xs": "Small marks and the meter's segments.",
     "kui-radius-lg": "Large shape: the FAB, the calendar and date pickers, a sheet's corners, a square button at `lg`.",
