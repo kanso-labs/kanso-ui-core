@@ -167,10 +167,11 @@ base is tested against (below), and throws a `ProductThemeError` listing each
 pair that misses its target; a palette missing a role, naming one that is not a
 role, or holding a value it cannot read throws a `TypeError`.
 
-Both libraries take the result as `ThemeScope`'s `productTheme` prop. A product
-theme names no scheme: react-native-kanso-ui resolves a scope over
-`productTheme[scheme]`, and kanso-ui declares `changes` as `light-dark()` pairs,
-so either follows a pinned scheme. `tokens.css` has no class for a product.
+Both libraries are to take the result as `ThemeScope`'s `productTheme` prop, in
+their own pull requests. A product theme names no scheme: react-native-kanso-ui
+is to resolve a scope over `productTheme[scheme]`, and kanso-ui to declare
+`changes` as `light-dark()` pairs, so either follows a pinned scheme.
+`tokens.css` has no class for a product.
 
 **The sample product colour is violet**, `demoProductThemes.violet` from
 `./themes`, beside the demo schemes, for stories, tests and demos. It is named
@@ -471,13 +472,16 @@ Dependabot's titles to commitlint's `ignores` instead: an ignored title skips
 ## Commits and pull requests
 
 Pull requests are squash-merged, with the pull request title as the commit
-subject and an empty body. That title becomes the only commit on `main`, and is
-what release-please reads to pick the next version and write the changelog line,
-so it is the one that has to be right: a Conventional Commit, with `!` before
-the colon for a breaking change. `.commitlintrc.json` admits `deps` beside the
-standard types, lifts the header's length limit, and turns commitlint's default
-ignores off, so a title GitHub's Revert button writes has to be retitled
-`revert: …` before it merges.
+subject and an empty body, except for a breaking change: its squash body carries
+the `BREAKING CHANGE:` footer, saying what replaces what it removes, for
+release-please to write into the changelog. Keep that body in the pull request's
+description, so whoever merges pastes it. That title becomes the only commit on
+`main`, and is what release-please reads to pick the next version and write the
+changelog line, so it is the one that has to be right: a Conventional Commit,
+with `!` before the colon for a breaking change. `.commitlintrc.json` admits
+`deps` beside the standard types, lifts the header's length limit, and turns
+commitlint's default ignores off, so a title GitHub's Revert button writes has
+to be retitled `revert: …` before it merges.
 
 Write branch commits conventionally anyway. They are what a reviewer reads while
 the pull request is open.

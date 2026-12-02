@@ -13,7 +13,7 @@ import {
 // brings its own for them: the accent and the spotlight, each with what is
 // drawn on it, in light and in dark. The palette stays in the product's own
 // package as data; defineProductTheme turns it into the maps both libraries'
-// `ThemeScope` takes, and refuses one that misses Kanso's contrast targets.
+// `ThemeScope` is to take, and refuses one that misses Kanso's contrast targets.
 
 /** A pair a product's colours draw below its target. */
 type ContrastFailure = {
@@ -92,11 +92,11 @@ const SCHEMES: readonly Scheme[] = ['light', 'dark']
  * and 3:1 for the rest, in both schemes, over the same pairs the base clears:
  * those Kanso's usage notes name and those both libraries draw. A palette
  * below one throws a {@link ProductThemeError} naming every pair; one missing
- * a role, naming one it does not have, or holding a value that is not a
+ * a scheme or a role, naming one it does not have, or holding a value that is not a
  * `#rrggbb` or `rgba()` colour throws a `TypeError`.
  *
- * Build it once, as a constant: both libraries' `ThemeScope` keeps what it
- * resolves for each theme object it is handed.
+ * Build it once, as a constant: both libraries' `ThemeScope` is to keep what
+ * it resolves for each theme object it is handed.
  *
  * ```ts
  * const productTheme = defineProductTheme({ dark: { accent: '#cdb0f5', … }, light: { accent: '#6b3fa0', … } })
@@ -106,18 +106,22 @@ const SCHEMES: readonly Scheme[] = ['light', 'dark']
  */
 function defineProductTheme(palette: ProductPalette): ProductTheme {
   for (const scheme of SCHEMES) {
-    const colors: Readonly<Record<string, unknown>> = palette[scheme]
+    const given: unknown = palette[scheme]
+    if (typeof given !== 'object' || given === null) {
+      throw new TypeError(`the palette has no ${scheme} colours`)
+    }
+    const colors: ReadonlyMap<string, unknown> = new Map(Object.entries(given))
     const roles: readonly string[] = productRoles
-    const unknown = Object.keys(colors).filter((role) => !roles.includes(role))
+    const unknown = [...colors.keys()].filter((role) => !roles.includes(role))
     if (unknown.length > 0) {
       throw new TypeError(
         `${scheme} has no product role ${unknown.join(', ')}; the roles are ${roles.join(', ')}`,
       )
     }
     for (const role of productRoles) {
-      if (!isColor(colors[role])) {
+      if (!isColor(colors.get(role))) {
         throw new TypeError(
-          `${scheme}.${role} takes a #rrggbb or rgba() colour, not ${String(colors[role])}`,
+          `${scheme}.${role} takes a #rrggbb or rgba() colour, not ${String(colors.get(role))}`,
         )
       }
     }

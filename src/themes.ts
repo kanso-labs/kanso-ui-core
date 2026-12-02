@@ -1183,13 +1183,12 @@ type DemoProductTheme = {
   readonly productTheme: ProductTheme
 }
 
+type DemoThemeName = keyof typeof demoThemes
+
 // The sample product colour, for the stories, tests and demos that show how a
 // product brings its own colour: a product theme like any product's, named
 // for its colour rather than after a product. It clears the contrast targets
 // defineProductTheme holds every product to.
-
-type DemoThemeName = keyof typeof demoThemes
-
 const violet: DemoProductTheme = {
   description:
     'A deep violet for the accent and the spotlight, lifted to a pale violet in dark, over ink and paper.',

@@ -130,7 +130,9 @@ describe('defineProductTheme', () => {
     for (const scheme of SCHEMES) {
       const { accent } = palette[scheme]
 
-      expect(accent).not.toBe(light['--kui-color-accent'])
+      expect(accent).not.toBe(
+        (scheme === 'dark' ? dark : light)['--kui-color-accent'],
+      )
       expect(theme[scheme]['--kui-color-accent']).toBe(accent)
       expect(theme[scheme]['--kui-color-primary']).toBe(accent)
       expect(theme[scheme]['--kui-color-focus-ring']).toBe(accent)
@@ -198,7 +200,16 @@ describe('defineProductTheme', () => {
     ).toThrow(/light: spotlight-line on spotlight at [\d.]+:1, below 3:1/u)
   })
 
-  it('rejects a palette missing a role, naming one it lacks, or holding a value it cannot read', () => {
+  it('rejects a palette missing a scheme, a role, naming one it lacks, or holding a value it cannot read', () => {
+    for (const scheme of SCHEMES) {
+      for (const missing of [undefined, null, 'violet']) {
+        const without: ProductPalette = { ...palette, [scheme]: missing }
+
+        expect(() => defineProductTheme(without)).toThrow(
+          new TypeError(`the palette has no ${scheme} colours`),
+        )
+      }
+    }
     expect(() =>
       defineProductTheme(withColors('light', { accent: undefined })),
     ).toThrow(/light\.accent takes a #rrggbb or rgba\(\) colour/u)

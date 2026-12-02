@@ -145,8 +145,6 @@ describe('contrast', () => {
 describe.each([
   ['the light base', light],
   ['the dark base', dark],
-  ['the violet sample in light', violet.productTheme.light],
-  ['the violet sample in dark', violet.productTheme.dark],
 ])('%s', (_, scheme: Scheme) => {
   it.each(kansoPairs)(
     'draws %s on %s at %d:1 or more',
@@ -159,6 +157,29 @@ describe.each([
     'draws the role %s on %s at %d:1 or more',
     (foreground, ground, bar) => {
       expect(ratioOf(scheme, foreground, ground)).toBeGreaterThanOrEqual(bar)
+    },
+  )
+})
+
+// defineProductTheme refuses a palette with these same pairs and ratioOf, so a
+// product theme cannot be the proof that ratioOf measures right. These are
+// the violet sample's ratios worked out by hand, apart from this code, from
+// WCAG 2's luminance, translucent white painted over its ground first.
+describe('the ratios of the violet sample, worked out by hand', () => {
+  it.each([
+    ['light', 'on-accent', 'accent', 7.38],
+    ['light', 'on-spotlight', 'spotlight-tonal over spotlight', 5.03],
+    ['light', 'on-spotlight-muted', 'spotlight', 5.38],
+    ['light', 'spotlight-line', 'spotlight', 3.77],
+    ['dark', 'accent', 'paper', 9.92],
+    ['dark', 'accent-on-ink', 'ink', 6.25],
+    ['dark', 'spotlight-line', 'spotlight', 4.59],
+  ] as const)(
+    'reads %s %s on %s at %d:1',
+    (scheme, foreground, ground, ratio) => {
+      expect(
+        ratioOf(violet.productTheme[scheme], foreground, ground),
+      ).toBeCloseTo(ratio, 2)
     },
   )
 })
