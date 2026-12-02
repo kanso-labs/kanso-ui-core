@@ -38,13 +38,14 @@ Dictionary and writes two files beside it:
 
 - `design.tokens.css`, published as `./tokens.css`: every `--kui-*` custom
   property at its light value on `:root`, and the colours and shadows again
-  under `prefers-color-scheme: dark`, then the `.kui-theme-daily` class (see
-  below). It is the override contract both libraries publish.
-- `defaults.ts`, which the main entry re-exports: `light` and `dark`, each
-  mapping every property to its value in CSS syntax; `daily`, the same pair in
-  Daily's product colour; `breakpoints`, the window size classes in px, which
-  are dp on native; and the `KuiTheme` type, whose per-property JSDoc names each
-  default.
+  under `prefers-color-scheme: dark`. It is the override contract both libraries
+  publish.
+- `defaults.ts`, which the main entry re-exports in part: `light` and `dark`,
+  each mapping every property to its value in CSS syntax; `breakpoints`, the
+  window size classes in px, which are dp on native; the `KuiTheme` type, whose
+  per-property JSDoc names each default; and `productRoles` and
+  `productFollowers`, the product roles and every colour that follows one, which
+  `defineProductTheme` reads (see below).
 
 The source itself goes out as `./tokens.json`, unchanged.
 
@@ -52,9 +53,8 @@ The source itself goes out as `./tokens.json`, unchanged.
 `npm run tokens:build` first, so there is no copy to edit by hand or to leave
 stale. `.gitignore`, ESLint's `globalIgnores` and oxlint's `ignorePatterns` all
 name them. `src/tokens/defaults.test.ts` holds `light` and `dark` to the
-stylesheet's `:root` blocks, `daily` to its class, and `breakpoints` to the
-source; `light` and `dark` are typed `Required<KuiTheme>`, so `tsc -b` holds the
-type to the same keys.
+stylesheet's `:root` blocks, and `breakpoints` to the source; `light` and `dark`
+are typed `Required<KuiTheme>`, so `tsc -b` holds the type to the same keys.
 
 **kanso-ui publishes this stylesheet byte for byte under its own `./tokens.css`,
 banner included.** The generators are kanso-ui's and react-native-kanso-ui's,
@@ -141,41 +141,53 @@ spotlight stays deep in dark mode on purpose**: it is `ink` in light and
 schemes, as Kanso draws it; `on-spotlight-button` is #1a1a1a in both, ink on the
 paper pill.
 
-**A product's own colour is a group under `product`**, holding the product roles
-it replaces in each scheme. Daily's is ai (藍), an indigo: `accent` is #2e46c0
-in light and #9fb0ff in dark, and the other product roles are Kanso's for Daily.
+**A product brings its own colour through `defineProductTheme`**, and keeps it
+in its own package: nothing of any product's lives here, since Kanso and Kanso
+UI are open for anyone to build on. A product's palette is plain data, a
+`ProductPalette`: the twelve product roles, `productRoles`, in light and in
+dark, each a `#rrggbb` or `rgba()` value. `defineProductTheme(palette)`, from
+the main entry, turns it into a `ProductTheme`:
+
+- `light` and `dark`, every property in each scheme with the product's colours
+  in, written as the defaults of that scheme spread under the product's values;
+- `changes`, only the colours the product moves, the same properties in both
+  schemes;
+- `palette`, a frozen copy of what it was built from.
+
 Every colour aliasing a product role, a Material Design role such as `primary`
-or `focus-ring` included, follows it, so the build walks each alias again with
-the product's roles in place of the base's and publishes what changes twice:
+or `focus-ring` included, follows it. The build walks each colour's alias chain
+to the product role it reaches and writes the table as `productFollowers` in
+`defaults.ts`, per scheme, so the function needs no token file at run time. The
+roles themselves are `PRODUCT_ROLES` in `scripts/build-tokens.mjs`, and the
+build stops if one is not a colour of both schemes.
 
-- the `.kui-theme-daily` class in `tokens.css`, the colours that change, in each
-  scheme under `prefers-color-scheme` as `:root` is. On the web Daily puts that
-  one class on `<html>`.
-- `daily.light` and `daily.dark` from the main entry, every property in each
-  scheme with Daily's colours in, written as the defaults of that scheme spread
-  under Daily's own values. On native Daily hands `daily[scheme]` to
-  `ThemeScope`.
+**A palette below Kanso's contrast targets is refused.** `defineProductTheme`
+holds the resolved maps to every pair in `src/contrast.ts`, the same pairs the
+base is tested against (below), and throws a `ProductThemeError` listing each
+pair that misses its target; a palette missing a role, naming one that is not a
+role, or holding a value it cannot read throws a `TypeError`.
 
-**The class follows only `prefers-color-scheme`.** A page that pins its scheme
-against the reader's, such as one with kanso-ui's `colorScheme.dark` on a light
-device, gets Daily's light values on dark grounds from it. Such a page leaves
-the class off and switches with the maps: it hands `daily.light` or
-`daily.dark`, for the scheme it pins, to `ThemeScope`, or declares only the
-colours that differ from the defaults of that scheme on the pinned element.
-kanso-ui's bump can instead generate Daily as a StyleX `createTheme` over its
-colour defaults, the way its scheme classes are, so that it follows a pin by
-itself.
+Both libraries take the result as `ThemeScope`'s `productTheme` prop. A product
+theme names no scheme: react-native-kanso-ui resolves a scope over
+`productTheme[scheme]`, and kanso-ui declares `changes` as `light-dark()` pairs,
+so either follows a pinned scheme. `tokens.css` has no class for a product.
+
+**The sample product colour is violet**, `demoProductThemes.violet` from
+`./themes`, beside the demo schemes, for stories, tests and demos. It is named
+for its colour, never after a product, and is built with `defineProductTheme`
+like any product's.
 
 **The roles are literals in `tokens.css`**, not references to the Kanso tokens
 they alias: `--kui-color-primary` is `#1a1a1a`, not `var(--kui-color-accent)`.
 The aliasing happens when the file is built. Overriding `--kui-color-accent` on
 a page therefore moves only what reads the accent itself, and every component
-reads `primary` today. A theme moves the roles it means to move, as the Daily
-class does.
+reads `primary` today. A theme moves the roles it means to move, as a product
+theme does.
 
 `src/tokens/kanso.test.ts` checks colour contrast against WCAG 2, 4.5:1 for text
-and 3:1 for the rest, in light and dark, for the base and for Daily. It checks
-two sets of pairs:
+and 3:1 for the rest, in light and dark, for the base and for the violet sample.
+It checks the two sets of pairs `src/contrast.ts` holds, which
+`defineProductTheme` holds every product to as well:
 
 - every pair Kanso's usage notes name: text on its grounds, and each `on-…` on
   its fill;

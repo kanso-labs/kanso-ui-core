@@ -8,10 +8,12 @@ import * as entry from './index.ts'
 describe('the main entry', () => {
   it('exports exactly the names below', () => {
     expect(Object.keys(entry).toSorted()).toEqual([
+      'ProductThemeError',
       'breakpoints',
-      'daily',
       'dark',
+      'defineProductTheme',
       'light',
+      'productRoles',
     ])
   })
 })

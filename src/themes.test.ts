@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { demoThemes } from './themes.ts'
+import { demoProductThemes, demoThemes } from './themes.ts'
 import { dark, light } from './tokens/defaults.ts'
 
 // The bar for text and for a glyph that carries meaning, such as the warning
@@ -91,6 +91,18 @@ describe('the demo schemes', () => {
       'Poster',
       'Terminal',
     ])
+  })
+})
+
+// The sample product colour is named for its colour, never after a product.
+describe('the sample product colours', () => {
+  it('are violet alone', () => {
+    expect(
+      Object.entries(demoProductThemes).map(([name, { label }]) => [
+        name,
+        label,
+      ]),
+    ).toEqual([['violet', 'Violet']])
   })
 })
 

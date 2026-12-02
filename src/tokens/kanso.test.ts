@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest'
 
+import type { SchemeColors } from '../contrast.ts'
+
+import {
+  contrast,
+  kansoPairs,
+  over,
+  parseColor,
+  ratioOf,
+  rolePairs,
+} from '../contrast.ts'
 import { kansoAsRole, kansoFromDefault, kansoFromRole } from '../kanso-roles.ts'
-import { daily, dark, light } from './defaults.ts'
+import { demoProductThemes } from '../themes.ts'
+import { dark, light } from './defaults.ts'
 import source from './design.tokens.json' with { type: 'json' }
 
-// WCAG 2's bars: text and the glyphs that carry meaning, and everything else
-// that has to be seen, such as a control's boundary or the focus ring.
-const TEXT = 4.5
-const NON_TEXT = 3
-
-type Rgba = readonly [red: number, green: number, blue: number, alpha: number]
-type Scheme = Readonly<Partial<Record<string, string>>>
+type Scheme = SchemeColors
 
 // Kanso's colours, by their names in its design system. Its `surface` is
 // `kanso-surface` here, since Material Design's `surface` role holds the name.
@@ -111,180 +116,46 @@ const REMAP: Readonly<Record<string, string>> = {
   'tertiary-fixed-dim': 'accent-soft',
 }
 
-// The pairs Kanso's usage notes name, as [foreground, ground, bar]. A ground
-// written as `a over b` is the translucent `a` painted on `b`.
-const GROUNDS = ['paper', 'kanso-surface', 'surface-sunken', 'container']
-const PAIRS: readonly (readonly [string, string, number])[] = [
-  ...GROUNDS.flatMap((ground) => [
-    ['ink', ground, TEXT] as const,
-    ['ink-muted', ground, TEXT] as const,
-  ]),
-  ['on-ink', 'ink', TEXT],
-  ['accent', 'paper', TEXT],
-  ['accent', 'kanso-surface', TEXT],
-  ['on-accent', 'accent', TEXT],
-  ['on-accent-soft', 'accent-soft', TEXT],
-  ['accent-on-ink', 'ink', TEXT],
-  ['on-spotlight', 'spotlight', TEXT],
-  ['on-spotlight-muted', 'spotlight', TEXT],
-  ['on-spotlight', 'spotlight-tonal over spotlight', TEXT],
-  ['on-spotlight-button', 'spotlight-button', TEXT],
-  ['spotlight-line', 'spotlight', NON_TEXT],
-  ['positive', 'paper', TEXT],
-  ['positive', 'kanso-surface', TEXT],
-  ['on-positive-soft', 'positive-soft', TEXT],
-  ['caution', 'paper', TEXT],
-  ['caution', 'kanso-surface', TEXT],
-  ['caution', 'caution-soft', NON_TEXT],
-  ['on-caution-soft', 'caution-soft', TEXT],
-  ['negative', 'paper', TEXT],
-  ['negative', 'kanso-surface', TEXT],
-  ['on-negative-soft', 'negative-soft', TEXT],
-  ['critical', 'paper', TEXT],
-  ['critical', 'kanso-surface', TEXT],
-  ['on-critical', 'critical', TEXT],
-  ['on-critical-soft', 'critical-soft', TEXT],
-  ['outline', 'paper', NON_TEXT],
-  ['outline', 'kanso-surface', NON_TEXT],
-  ['focus-ring', 'paper', NON_TEXT],
-]
-
-// The Material Design pairs today's components draw, read off kanso-ui's and
-// react-native-kanso-ui's stylesheets: text and icons on the grounds and fills
-// they sit on, and the boundaries and indicators that have to be seen. The
-// roles take Kanso's values, so these are what a component renders in until
-// it moves to Kanso's own tokens.
-const ROLE_GROUNDS = [
-  'surface',
-  'surface-container-lowest',
-  'surface-container-low',
-  'surface-container',
-  'surface-container-high',
-  'surface-container-highest',
-  'surface-variant',
-]
-const FILLS = [
-  'primary',
-  'primary-container',
-  'secondary',
-  'secondary-container',
-  'tertiary',
-  'tertiary-container',
-  'error',
-  'error-container',
-  'positive',
-  'positive-container',
-  'negative',
-  'negative-container',
-]
-const onOf = (fill: string) => `on-${fill}`
-const ROLE_PAIRS: readonly (readonly [string, string, number])[] = [
-  ...ROLE_GROUNDS.flatMap((ground) => [
-    ['on-surface', ground, TEXT] as const,
-    ['on-surface-variant', ground, TEXT] as const,
-    // A field's resting boundary, a switch's off handle, a checkbox's box.
-    ['outline', ground, NON_TEXT] as const,
-  ]),
-  ...FILLS.map((fill) => [onOf(fill), fill, TEXT] as const),
-  ['inverse-on-surface', 'inverse-surface', TEXT],
-  ['inverse-primary', 'inverse-surface', TEXT],
-  ['inverse-error', 'inverse-surface', TEXT],
-  // Text buttons, links and a selected item's label.
-  ['primary', 'surface', TEXT],
-  ['primary', 'surface-container-low', TEXT],
-  ['primary', 'surface-container-highest', TEXT],
-  ['primary', 'primary-container', TEXT],
-  ['secondary', 'secondary-container', TEXT],
-  // Supporting text under an invalid field, filled or outlined.
-  ['error', 'surface', TEXT],
-  ['error', 'surface-container-highest', TEXT],
-  ['positive', 'surface', TEXT],
-  ['negative', 'surface', TEXT],
-  // The focus ring kanso-ui draws in secondary.
-  ['secondary', 'surface', NON_TEXT],
-]
-
-function contrast(first: Rgba, second: Rgba): number {
-  const [lighter = 0, darker = 0] = [
-    luminance(first),
-    luminance(second),
-  ].toSorted((a, b) => b - a)
-  return (lighter + 0.05) / (darker + 0.05)
-}
-
-// WCAG 2's relative luminance.
-function luminance([red, green, blue]: Rgba): number {
-  const [r = 0, g = 0, b = 0] = [red, green, blue].map((channel) => {
-    const value = channel / 255
-    return value <= 0.040_45 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-// A colour painted over an opaque ground, as the eye sees it.
-function over(color: string, ground: Rgba): Rgba {
-  const [red, green, blue, alpha] = parse(color)
-  const mix = (top: number, bottom: number) =>
-    top * alpha + bottom * (1 - alpha)
-  return [mix(red, ground[0]), mix(green, ground[1]), mix(blue, ground[2]), 1]
-}
-
-// A `#rrggbb` or `rgba()` colour as its channels, 0 to 255, and its alpha.
-function parse(color: string): Rgba {
-  const hex = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/iu.exec(color)
-  if (hex) {
-    const [, red = '', green = '', blue = ''] = hex
-    return [
-      Number.parseInt(red, 16),
-      Number.parseInt(green, 16),
-      Number.parseInt(blue, 16),
-      1,
-    ]
-  }
-  const rgba = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/u.exec(color)
-  if (rgba) {
-    const [, red = '', green = '', blue = '', alpha = ''] = rgba
-    return [Number(red), Number(green), Number(blue), Number(alpha)]
-  }
-  throw new Error(`not a colour this test reads: ${color}`)
-}
-
-/** A pair's ratio in a scheme, its ground resolved first. */
-function ratioOf(scheme: Scheme, foreground: string, ground: string): number {
-  const colorOf = (name: string): string => {
-    const value = scheme[`--kui-color-${name}`]
-    if (value === undefined) throw new Error(`no colour ${name}`)
-    return value
-  }
-  const [top = '', under = top] = ground.split(' over ')
-  const base = parse(colorOf(under))
-  const grounded = top === under ? base : over(colorOf(top), base)
-  return contrast(over(colorOf(foreground), grounded), grounded)
-}
+// The pairs are src/contrast.ts's: those Kanso's usage notes name, and the
+// Material Design pairs kanso-ui's and react-native-kanso-ui's stylesheets
+// draw today. defineProductTheme holds a product's colours to the same ones.
+const { violet } = demoProductThemes
 
 describe('contrast', () => {
   it('reads 21:1 for black on white, and paints a translucent colour first', () => {
-    expect(contrast(parse('#000000'), parse('#ffffff'))).toBeCloseTo(21)
+    expect(contrast(parseColor('#000000'), parseColor('#ffffff'))).toBeCloseTo(
+      21,
+    )
     expect(
-      contrast(over('rgba(0, 0, 0, 0)', parse('#ffffff')), parse('#ffffff')),
+      contrast(
+        over('rgba(0, 0, 0, 0)', parseColor('#ffffff')),
+        parseColor('#ffffff'),
+      ),
     ).toBe(1)
+  })
+
+  it('reads only #rrggbb and rgba() colours', () => {
+    expect(parseColor('rgba(255, 255, 255, 0.8)')).toEqual([255, 255, 255, 0.8])
+    for (const value of ['red', '#fff', 'rgba(256, 0, 0, 1)', 'rgb(0, 0, 0)']) {
+      expect(() => parseColor(value)).toThrow(TypeError)
+    }
   })
 })
 
 describe.each([
   ['the light base', light],
   ['the dark base', dark],
-  ["Daily's light theme", daily.light],
-  ["Daily's dark theme", daily.dark],
+  ['the violet sample in light', violet.productTheme.light],
+  ['the violet sample in dark', violet.productTheme.dark],
 ])('%s', (_, scheme: Scheme) => {
-  it.each(PAIRS)(
+  it.each(kansoPairs)(
     'draws %s on %s at %d:1 or more',
     (foreground, ground, bar) => {
       expect(ratioOf(scheme, foreground, ground)).toBeGreaterThanOrEqual(bar)
     },
   )
 
-  it.each(ROLE_PAIRS)(
+  it.each(rolePairs)(
     'draws the role %s on %s at %d:1 or more',
     (foreground, ground, bar) => {
       expect(ratioOf(scheme, foreground, ground)).toBeGreaterThanOrEqual(bar)
