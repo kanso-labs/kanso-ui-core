@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0](https://github.com/kanso-labs/kanso-ui-core/compare/v0.5.0...v0.6.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **tokens:** `daily` is no longer exported from the main entry, the token file has no `product` group, and `tokens.css` has no `.kui-theme-daily` class. A product builds its theme with `defineProductTheme(palette)` from the main entry: its `light` and `dark` replace `daily.light` and `daily.dark`, and its `changes` holds the colours the class declared. Both libraries are to take it as `ThemeScope productTheme={…}`, in their own pull requests. For demos, stories and tests, `demoProductThemes.violet` from `./themes` is the sample.
+
+### Features
+
+* **tokens:** take product themes out, with a generic product-colour mechanism ([#158](https://github.com/kanso-labs/kanso-ui-core/issues/158)) ([03b5fca](https://github.com/kanso-labs/kanso-ui-core/commit/03b5fca50ec24bad38e7a6e970c0f809957b4977)), closes [#157](https://github.com/kanso-labs/kanso-ui-core/issues/157)
+
 ## [0.5.0](https://github.com/kanso-labs/kanso-ui-core/compare/v0.4.1...v0.5.0) (2026-12-01)
 
 
