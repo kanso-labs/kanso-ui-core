@@ -158,6 +158,11 @@ export function toArtifact(src, notes, meta = {}, { lenient = false } = {}) {
       color.push({ name, usage: usage(name, paletteUsage(notes, palette, tone)), value: src.color[palette][tone].$value.toLowerCase() });
     }
   }
+  // A token file from before the product colours moved out to each product's
+  // own package holds them under product.*. Built as a pull's base, it lists
+  // them as the artifact did then, so a pull finds them unedited; today's file
+  // has none, and one that gains the group again is a mistake worth stopping on.
+  if (src.product && !lenient) throw new Error('the token file has a product group: a product keeps its colours in its own package');
   for (const product of own(src.product ?? {})) {
     for (const r of own(src.product[product].light)) {
       const name = `${product}-${kebab(r)}`;
@@ -343,15 +348,6 @@ function apply(key, raw, src, notes) {
     return (src.typography.fontFamily[name].$value = unstack(value)), null;
   }
   if (kind === 'color') {
-    const product = own(src.product ?? {}).find((p) => name.startsWith(`${p}-`));
-    if (product) {
-      const roles = src.product[product];
-      const r = camel(name.slice(product.length + 1));
-      if (!(r in roles.light)) return `a ${product} colour the token file does not have`;
-      for (const theme of ['light', 'dark']) if (!LITERAL.test(value[theme])) return `a ${product} colour takes a literal colour; ${theme} is ${value[theme]}`;
-      for (const theme of ['light', 'dark']) roles[theme][r].$value = value[theme];
-      return null;
-    }
     const role = /^kui-color-([a-z0-9-]+)$/.exec(name);
     if (!role || !(camel(role[1]) in src.semantic.light)) return 'a colour the token file does not have';
     const r = camel(role[1]);
@@ -428,6 +424,13 @@ export function pull({ artifact, base, head }) {
     if (!was.has(key)) {
       const token = key.split(' ').slice(0, 2).join(' ');
       if (!unmapped.some((u) => u.key === token)) unmapped.push({ key: token, reason: 'added in the artifact', value: now.get(key) });
+      continue;
+    }
+    // A token the repository has removed since base, such as a product colour
+    // that moved to the product's own package, stays removed: an edit the
+    // artifact made to it, its usage note included, is a person's to decide.
+    if (!repo.has(key)) {
+      unmapped.push({ key, reason: 'removed in the repository', value: now.get(key) });
       continue;
     }
     if (repo.get(key) !== was.get(key) && repo.get(key) !== now.get(key)) clashes.push({ artifact: now.get(key), key, repository: repo.get(key) });
@@ -614,7 +617,6 @@ function check() {
     ['kanso colour', (a) => (tok(a, 'color', 'kui-color-paper').value.light = '#fbfbfb'), (r) => r.src.semantic.light.paper.$value === '#fbfbfb' && r.src.semantic.dark.paper.$value === src.semantic.dark.paper.$value],
     ['a colour with alpha', (a) => (tok(a, 'color', 'kui-color-scrim').value.dark = 'rgba(0, 0, 0, 0.5)'), (r) => r.src.semantic.dark.scrim.$value === 'rgba(0, 0, 0, 0.5)'],
     ['a cross-scheme alias kept', (a) => (tok(a, 'color', 'kui-color-inverse-error').value.light = '#ffb4ab'), (r) => r.src.semantic.light.inverseError.$value === '#ffb4ab' && r.src.semantic.dark.inverseError.$value === src.semantic.dark.inverseError.$value],
-    ['product', (a) => (tok(a, 'color', 'daily-accent').value.light = '#123456'), (r) => r.src.product.daily.light.accent.$value === '#123456' && r.src.product.daily.dark.accent.$value === src.product.daily.dark.accent.$value],
     ['usage', (a) => (tok(a, 'color', 'kui-color-surface').usage = 'Edited.'), (r) => r.notes.tokens['kui-color-surface'] === 'Edited.'],
     ['spacing', (a) => (tok(a, 'spacing', 'kui-spacing-lg').value = '20px'), (r) => r.src.spacing.component.lg.$value === '{spacing.primitive.20}'],
     ['a step between steps', (a) => (tok(a, 'spacing', 'kui-spacing-xs-plus').value = '8px'), (r) => r.src.spacing.component.xsPlus.$value === '{spacing.primitive.8}'],
@@ -651,6 +653,27 @@ function check() {
   moved.semantic.light.paper.$value = '#000001';
   const kept = pull({ artifact: built, base: head, head: { notes, src: moved } });
   if (kept.src.semantic.light.paper.$value !== '#000001' || kept.changed.length) fail.push('a repository edit was reverted by a pull');
+  // A base from before the product colours moved out lists them, as the
+  // artifact still may: unedited they pull nothing back, and an edit to one,
+  // its value or its usage note, stays out of both files and is reported.
+  const withProduct = clone(src);
+  const sampleRoles = (theme) => ({ accent: { $value: theme === 'light' ? '#6b3fa0' : '#cdb0f5' }, onAccent: { $value: theme === 'light' ? '#ffffff' : '#2a0d4a' } });
+  withProduct.product = { $type: 'color', sample: { dark: sampleRoles('dark'), light: sampleRoles('light') } };
+  const oldNotes = { ...notes, tokens: { ...notes.tokens, 'sample-accent': 'An older note.' } };
+  const oldBase = { notes: oldNotes, src: withProduct };
+  const oldBuild = toArtifact(withProduct, oldNotes, {}, { lenient: true });
+  if (!oldBuild.color.tokens.some((t) => t.name === 'sample-accent')) fail.push('a base with product colours did not list them');
+  const untouched = pull({ artifact: oldBuild, base: oldBase, head });
+  if (untouched.changed.length || untouched.unmapped.length || untouched.src.product) fail.push(`unedited product colours pulled changes: ${JSON.stringify([...untouched.changed, ...untouched.unmapped].slice(0, 3))}`);
+  const touched = clone(oldBuild);
+  tok(touched, 'color', 'sample-accent').value.light = '#123456';
+  tok(touched, 'color', 'sample-accent').usage = 'Edited.';
+  const kept2 = pull({ artifact: touched, base: oldBase, head });
+  if (kept2.src.product || 'sample-accent' in kept2.notes.tokens || kept2.changed.length || kept2.unmapped.filter((u) => u.reason === 'removed in the repository').length !== 2) fail.push(`an edited product colour came back: ${JSON.stringify({ changed: kept2.changed, unmapped: kept2.unmapped })}`);
+  try {
+    toArtifact(withProduct, notes);
+    fail.push('a token file with a product group built');
+  } catch {}
   // Today's file builds only whole: a step dropped by mistake stops the build,
   // and only a pull's base, an older file, builds without it.
   const dropped = clone(src);

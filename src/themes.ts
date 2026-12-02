@@ -1,10 +1,13 @@
+import type { ProductTheme } from './product-theme.ts'
 import type { KuiTheme } from './tokens/defaults.ts'
 
 import { kansoAsRole, kansoFromDefault, kansoFromRole } from './kanso-roles.ts'
+import { defineProductTheme } from './product-theme.ts'
 import { dark, light } from './tokens/defaults.ts'
 
 // The demo schemes both libraries' Storybooks render, published from one place
-// so the two showcases draw the same seven. They exist to be looked at: what
+// so the two showcases draw the same seven, and the sample product colour
+// beside them. They exist to be looked at: what
 // they document is the shape of a theme rather than a palette anyone should
 // ship, which is why they sit on a subpath of their own rather than in the
 // main entry.
@@ -1171,7 +1174,60 @@ const demoThemes = {
   terminal,
 }
 
+type DemoProductTheme = {
+  /** What the colour is, in a sentence. */
+  readonly description: string
+  /** What a toolbar and a sidebar call it. */
+  readonly label: string
+  /** The theme, ready to hand to `ThemeScope`'s `productTheme` prop. */
+  readonly productTheme: ProductTheme
+}
+
 type DemoThemeName = keyof typeof demoThemes
 
-export type { DemoTheme, DemoThemeName }
-export { demoThemes }
+// The sample product colour, for the stories, tests and demos that show how a
+// product brings its own colour: a product theme like any product's, named
+// for its colour rather than after a product. It clears the contrast targets
+// defineProductTheme holds every product to.
+const violet: DemoProductTheme = {
+  description:
+    'A deep violet for the accent and the spotlight, lifted to a pale violet in dark, over ink and paper.',
+  label: 'Violet',
+  productTheme: defineProductTheme({
+    dark: {
+      accent: '#cdb0f5',
+      accentOnInk: '#6b3fa0',
+      accentSoft: '#3b2557',
+      onAccent: '#2a0d4a',
+      onAccentSoft: '#eadcfc',
+      onSpotlight: '#ffffff',
+      onSpotlightButton: '#3f1d63',
+      onSpotlightMuted: 'rgba(255, 255, 255, 0.8)',
+      spotlight: '#553186',
+      spotlightButton: '#ffffff',
+      spotlightLine: 'rgba(255, 255, 255, 0.6)',
+      spotlightTonal: 'rgba(255, 255, 255, 0.14)',
+    },
+    light: {
+      accent: '#6b3fa0',
+      accentOnInk: '#c9a8f0',
+      accentSoft: '#efe6f8',
+      onAccent: '#ffffff',
+      onAccentSoft: '#3f1d63',
+      onSpotlight: '#ffffff',
+      onSpotlightButton: '#3f1d63',
+      onSpotlightMuted: 'rgba(255, 255, 255, 0.8)',
+      spotlight: '#6b3fa0',
+      spotlightButton: '#fafafa',
+      spotlightLine: 'rgba(255, 255, 255, 0.6)',
+      spotlightTonal: 'rgba(255, 255, 255, 0.16)',
+    },
+  }),
+}
+
+const demoProductThemes = { violet }
+
+type DemoProductThemeName = keyof typeof demoProductThemes
+
+export type { DemoProductTheme, DemoProductThemeName, DemoTheme, DemoThemeName }
+export { demoProductThemes, demoThemes }

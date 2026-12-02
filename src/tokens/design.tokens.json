@@ -2,7 +2,7 @@
   "$description": "kanso-ui design tokens. Conforms to the Design Tokens Community Group format (https://design-tokens.github.io/community-group/format/): $type/$value, group-level type inheritance, {path} alias references. Color roles, type scale, shape scale, elevation, and state-layer opacities are the Kanso design language's, carried onto the Material Design roles components read today. Generated into StyleX via scripts/build-tokens.mjs (npm run tokens:build) — see src/tokens/*.stylex.ts. $extensions at the bottom carries the non-token half of the system — how to consume these tokens, and how UI copy should read — so that a reader who has only this file still has the whole contract.",
   "semantic": {
     "$type": "color",
-    "$description": "System tier: the colours, one value per scheme. Kanso's own tokens (paper, ink, the product roles, the spotlight, the status colours and their soft fills) hold the values, converted from the Kanso design system's tokens.json; Kanso's `surface` is `kansoSurface`, since Material Design's `surface` role holds that name. The Material Design roles components read today are aliases of the Kanso token each takes, in the same scheme, apart from `inverseError`, the other scheme's `critical`, and `shadow`, the black every Kanso shadow is drawn in. The product roles default to ink, as the brand has no colour of its own; product.* holds each product's own.",
+    "$description": "System tier: the colours, one value per scheme. Kanso's own tokens (paper, ink, the product roles, the spotlight, the status colours and their soft fills) hold the values, converted from the Kanso design system's tokens.json; Kanso's `surface` is `kansoSurface`, since Material Design's `surface` role holds that name. The Material Design roles components read today are aliases of the Kanso token each takes, in the same scheme, apart from `inverseError`, the other scheme's `critical`, and `shadow`, the black every Kanso shadow is drawn in. The product roles (accent, onAccent, accentSoft, onAccentSoft, accentOnInk and the spotlight's eight) default to ink, as the brand has no colour of its own; a product brings its own for them through defineProductTheme, in its own package, and every colour aliasing one follows it.",
     "light": {
       "accent": {
         "$value": "{semantic.light.ink}"
@@ -551,89 +551,6 @@
       },
       "tertiaryFixedDim": {
         "$value": "{semantic.dark.accentSoft}"
-      }
-    }
-  },
-  "product": {
-    "$type": "color",
-    "$description": "Each product's own fill for the product roles in semantic.*: the roles it replaces, per scheme, and nothing else. Every colour aliasing one of them, the Material Design roles included, follows it.",
-    "daily": {
-      "$description": "Daily: ai (藍), an indigo, as the Kanso design system sets it.",
-      "light": {
-        "accent": {
-          "$value": "#2e46c0"
-        },
-        "onAccent": {
-          "$value": "#ffffff"
-        },
-        "accentSoft": {
-          "$value": "#e4e8fb"
-        },
-        "onAccentSoft": {
-          "$value": "#1f2f86"
-        },
-        "accentOnInk": {
-          "$value": "#9fb0ff"
-        },
-        "spotlight": {
-          "$value": "#2e46c0"
-        },
-        "onSpotlight": {
-          "$value": "#ffffff"
-        },
-        "onSpotlightMuted": {
-          "$value": "rgba(255, 255, 255, 0.8)"
-        },
-        "spotlightButton": {
-          "$value": "#fafafa"
-        },
-        "onSpotlightButton": {
-          "$value": "#1f2f86"
-        },
-        "spotlightTonal": {
-          "$value": "rgba(255, 255, 255, 0.16)"
-        },
-        "spotlightLine": {
-          "$value": "rgba(255, 255, 255, 0.6)"
-        }
-      },
-      "dark": {
-        "accent": {
-          "$value": "#9fb0ff"
-        },
-        "onAccent": {
-          "$value": "#0e1a5c"
-        },
-        "accentSoft": {
-          "$value": "#25306b"
-        },
-        "onAccentSoft": {
-          "$value": "#dde3ff"
-        },
-        "accentOnInk": {
-          "$value": "#2e46c0"
-        },
-        "spotlight": {
-          "$value": "#283c9f"
-        },
-        "onSpotlight": {
-          "$value": "#ffffff"
-        },
-        "onSpotlightMuted": {
-          "$value": "rgba(255, 255, 255, 0.8)"
-        },
-        "spotlightButton": {
-          "$value": "#ffffff"
-        },
-        "onSpotlightButton": {
-          "$value": "#1f2f86"
-        },
-        "spotlightTonal": {
-          "$value": "rgba(255, 255, 255, 0.14)"
-        },
-        "spotlightLine": {
-          "$value": "rgba(255, 255, 255, 0.6)"
-        }
       }
     }
   },
@@ -1910,7 +1827,7 @@
       "system": {
         "name": "kanso-ui",
         "repository": "https://github.com/kanso-labs/kanso-ui",
-        "tiers": "Reference (spacing.primitive, radii.primitive, sizing.primitive, and shadow.kanso for the shadows) holds raw values and is not consumed directly. System (semantic.light / semantic.dark) holds the colours: Kanso's own tokens and the Material Design roles that alias them, which are what components use for colour today; product.* holds each product's fill for the product roles. The remaining groups — typography, spacing.component and spacing.kanso, radii.component and radii.kanso, sizing.component and sizing.kanso, elevation, shadow, stateLayerOpacity, motion, layout — are component-facing as written.",
+        "tiers": "Reference (spacing.primitive, radii.primitive, sizing.primitive, and shadow.kanso for the shadows) holds raw values and is not consumed directly. System (semantic.light / semantic.dark) holds the colours: Kanso's own tokens and the Material Design roles that alias them, which are what components use for colour today. The remaining groups — typography, spacing.component and spacing.kanso, radii.component and radii.kanso, sizing.component and sizing.kanso, elevation, shadow, stateLayerOpacity, motion, layout — are component-facing as written.",
         "rule": "Reach for the most specific tier that says what you mean. A surface is semantic.surfaceContainer or Kanso's semantic.kansoSurface, never #ffffff; a gap is spacing.component.md, never 12px."
       },
       "consumption": {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { breakpoints, daily, dark, light } from './defaults.ts'
+import { breakpoints, dark, light } from './defaults.ts'
 import source from './design.tokens.json' with { type: 'json' }
 
 // The declarations in one block of the generated tokens.css. The formatter
@@ -26,8 +26,7 @@ const css = readFileSync(
 ).replaceAll(/\/\*[\s\S]*?\*\//gu, '')
 
 // Each selector's declarations at the top level and under the dark scheme's
-// media query, in the order the stylesheet writes them: `:root`, then each
-// product's class.
+// media query, in the order the stylesheet writes them.
 const DARK = '@media (prefers-color-scheme: dark)'
 const blocks = [
   ...css.matchAll(
@@ -71,17 +70,12 @@ describe('the token defaults', () => {
     expect(dark).toEqual({ ...root, ...darkRoot })
   })
 
-  it('declare nothing but the scheme blocks and one pair per product', () => {
+  it('declare nothing but the two scheme blocks', () => {
     expect(
       blocks.map(({ dark: inDark, selector }) =>
         inDark ? `${DARK} ${selector}` : selector,
       ),
-    ).toEqual([
-      ':root',
-      `${DARK} :root`,
-      '.kui-theme-daily',
-      `${DARK} .kui-theme-daily`,
-    ])
+    ).toEqual([':root', `${DARK} :root`])
   })
 
   // The inverse error is the other scheme's critical, the way the inverse
@@ -153,53 +147,5 @@ describe('the spacing scale', () => {
       '32px',
       '40px',
     ])
-  })
-})
-
-/** The properties Daily's theme gives a value of its own in one scheme. */
-function changed(scheme: 'dark' | 'light'): string[] {
-  const own: Readonly<Record<string, string>> = daily[scheme]
-  const base: Readonly<Record<string, string>> =
-    scheme === 'dark' ? dark : light
-  return Object.keys(own).filter((name) => own[name] !== base[name])
-}
-
-// Daily's theme is the defaults with the product roles in its colour, ai, and
-// every colour that follows them: the maps hold every property, and the class
-// in tokens.css only what differs.
-describe("Daily's theme", () => {
-  it('is the defaults with the daily class over them, in each scheme', () => {
-    const own = blockOf('.kui-theme-daily', false)
-    const ownDark = blockOf('.kui-theme-daily', true)
-
-    expect(Object.keys(own).length).toBeGreaterThan(0)
-    expect(daily.light).toEqual({ ...light, ...own })
-    expect(daily.dark).toEqual({ ...dark, ...ownDark })
-  })
-
-  it('changes colours only, and only where the defaults differ', () => {
-    expect(
-      [...changed('light'), ...changed('dark')].filter(
-        (name) => !name.startsWith('--kui-color-'),
-      ),
-    ).toEqual([])
-    expect(Object.keys(blockOf('.kui-theme-daily', false)).toSorted()).toEqual(
-      [...new Set([...changed('light'), ...changed('dark')])].toSorted(),
-    )
-  })
-
-  it('takes ai as its accent, and the roles that read the accent follow it', () => {
-    expect([
-      daily.light['--kui-color-accent'],
-      daily.dark['--kui-color-accent'],
-    ]).toEqual(['#2e46c0', '#9fb0ff'])
-    for (const scheme of ['light', 'dark'] as const) {
-      expect(daily[scheme]['--kui-color-primary']).toBe(
-        daily[scheme]['--kui-color-accent'],
-      )
-      expect(daily[scheme]['--kui-color-focus-ring']).toBe(
-        daily[scheme]['--kui-color-accent'],
-      )
-    }
   })
 })

@@ -49,8 +49,7 @@ roles components read today:
 - **Colours**: Kanso's, `kui-color-paper` to `kui-color-scrim`, each a value
   per scheme (Kanso's `surface` is `kui-color-kanso-surface`); then each
   Material Design role as a reference to the Kanso colour it takes, such as
-  `{kui-color-paper}` for `kui-color-surface`; then each product's own product
-  roles, `daily-accent` and the rest. A role pointed at another colour in the
+  `{kui-color-paper}` for `kui-color-surface`. A role pointed at another colour in the
   page comes back as an alias of it; a literal `#rrggbb` or `rgba()` value
   comes back as that value. The inverse error aliases the other scheme's
   `critical`, which the artifact cannot say, so it shows the value.
@@ -60,6 +59,15 @@ roles components read today:
   under a `kanso-` segment, `kui-spacing-kanso-2xs` and the rest.
 - **Shadows**: `kui-shadow-elevation1` to `5`, then Kanso's three,
   `kui-shadow-kanso-1` to `3`, each a value per scheme.
+
+The artifact lists no product's colours. A product keeps its own palette in its
+own package and builds its theme with the main entry's `defineProductTheme`, so
+the design system shows the product roles at their base, ink. An artifact file
+from before the product colours left the token file still lists them, under
+the product's name; a pull finds them unedited and leaves them out, and the
+build that follows it publishes the file without them. An edit made to one in
+the page, its value or its usage note, is reported under `unmapped` as removed
+in the repository rather than pulled back.
 
 A file built before the base moved to Kanso, with the Material Design palette
 tones in it, still pulls cleanly. `toArtifact` builds the old shape exactly from

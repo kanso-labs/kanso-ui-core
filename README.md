@@ -14,13 +14,37 @@ they read, so an app installs one of them rather than this.
 
 ## What it publishes
 
-| Import                                  | What it is                                                                                                                                                                              |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@kanso-labs/kanso-ui-core`             | `light` and `dark`, every `--kui-*` property at its value in each scheme; `daily`, the same pair in Daily's product colour; `breakpoints`, the window size classes; the `KuiTheme` type |
-| `@kanso-labs/kanso-ui-core/glyphs`      | The path data of the glyphs both libraries draw inside their controls, one `<name>Path` constant each, and the 24-unit `gridSize`                                                       |
-| `@kanso-labs/kanso-ui-core/themes`      | `demoThemes`, the seven demo schemes both libraries' Storybooks render, each a `KuiTheme` with a label and a description                                                                |
-| `@kanso-labs/kanso-ui-core/tokens.css`  | The `--kui-*` custom properties at their defaults, the dark colours and shadows under `prefers-color-scheme: dark`, and the `kui-theme-daily` class, as both libraries publish them     |
-| `@kanso-labs/kanso-ui-core/tokens.json` | The design tokens themselves, in the W3C Design Tokens format                                                                                                                           |
+| Import                                  | What it is                                                                                                                                                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@kanso-labs/kanso-ui-core`             | `light` and `dark`, every `--kui-*` property at its value in each scheme; `defineProductTheme`, which builds a product's theme from its own colours and checks their contrast; `breakpoints`, the window size classes; the `KuiTheme` type |
+| `@kanso-labs/kanso-ui-core/glyphs`      | The path data of the glyphs both libraries draw inside their controls, one `<name>Path` constant each, and the 24-unit `gridSize`                                                                                                          |
+| `@kanso-labs/kanso-ui-core/themes`      | `demoThemes`, the seven demo schemes both libraries' Storybooks render, each a `KuiTheme` with a label and a description; `demoProductThemes`, the sample product colour, violet                                                           |
+| `@kanso-labs/kanso-ui-core/tokens.css`  | The `--kui-*` custom properties at their defaults, the dark colours and shadows under `prefers-color-scheme: dark`, as both libraries publish them                                                                                         |
+| `@kanso-labs/kanso-ui-core/tokens.json` | The design tokens themselves, in the W3C Design Tokens format                                                                                                                                                                              |
+
+## A product's own colour
+
+Kanso's brand is ink and paper, with no colour of its own, so the base draws the
+product roles in ink. A product brings one colour for them: it keeps its
+palette, the twelve product roles in light and in dark, as data in its own
+package, and builds its theme once.
+
+```ts
+import { defineProductTheme } from '@kanso-labs/kanso-ui-core'
+
+const productTheme = defineProductTheme({
+  dark: { accent: '#cdb0f5', onAccent: '#2a0d4a' /* …the other ten roles */ },
+  light: { accent: '#6b3fa0', onAccent: '#ffffff' /* … */ },
+})
+```
+
+Every colour that reads a product role follows it, `primary` and `focus-ring`
+among them. `defineProductTheme` holds the colours to Kanso's contrast targets,
+WCAG 2's 4.5:1 for text and 3:1 for the rest, in both schemes, and throws a
+`ProductThemeError` naming each pair that misses one. The theme it returns holds
+`light` and `dark`, every property at its value in that scheme, and `changes`,
+only the colours the product moves. Both libraries' `ThemeScope` is to take it
+as `productTheme`.
 
 ## Development
 

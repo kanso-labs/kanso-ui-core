@@ -8,18 +8,17 @@
 // it goes out as `./tokens.css`: every `--kui-*` custom property at its light
 // value on `:root`, and the colours and the shadows again at their dark value
 // under `prefers-color-scheme: dark`. A consumer rethemes a component by
-// redeclaring one of them, whatever their build tooling. Each product with a
-// colour of its own (product.* in the source) follows as a class,
-// `.kui-theme-daily`, holding the colours it changes, in each scheme. The layout breakpoints are
-// absent by design, since a media query cannot read a custom property — see
-// the note on layout.breakpoint in design.tokens.json.
+// redeclaring one of them, whatever their build tooling. The layout
+// breakpoints are absent by design, since a media query cannot read a custom
+// property — see the note on layout.breakpoint in design.tokens.json.
 //
 // defaults.ts is the same contract as data, for the main entry: `light` and
 // `dark` map every property to its value in CSS syntax, exactly as the
-// stylesheet declares it, and `KuiTheme` types a map of them; each product's
-// map, `daily`, is the same pair with its colours in. All are read
-// off the entries the stylesheet is written from, so the type names exactly
-// the properties the stylesheet lists.
+// stylesheet declares it, and `KuiTheme` types a map of them. `productRoles`
+// names the roles a product brings its own colour for, and `productFollowers`
+// every colour that follows one of them, which defineProductTheme reads to
+// build a product's maps. All are read off the entries the stylesheet is
+// written from, so the type names exactly the properties the stylesheet lists.
 //
 // The generators are kanso-ui's and react-native-kanso-ui's, which each built
 // this contract from the same file until it moved here, and kanso-ui publishes
@@ -600,13 +599,7 @@ function cssSource(allTokens) {
     ...cssLines('stateLayerOpacity', stateLayerOpacityEntries(allTokens)),
     ...cssLines('motion', motionEntries(allTokens)),
   ]
-  const products = productNames(allTokens).map((product) =>
-    cssBlock(productSelector(product), productEntries(allTokens, product)),
-  )
-  return `${CSS_BANNER}${[
-    cssBlock(':root', themedProperties(allTokens), oneValue),
-    ...products,
-  ].join('\n')}`
+  return `${CSS_BANNER}${cssBlock(':root', themedProperties(allTokens), oneValue)}`
 }
 
 // The override contract as a type, a map of the `--kui-*` properties to CSS
@@ -616,7 +609,7 @@ function cssSource(allTokens) {
 /** @param {TransformedToken[]} allTokens @returns {string} */
 function defaultsSource(allTokens) {
   const properties = themeProperties(allTokens)
-  const products = productNames(allTokens)
+  const followers = productFollowers(allTokens)
   const type = properties
     .map(([name, light, dark]) => {
       const value =
@@ -669,34 +662,43 @@ ${themeBlock(
 const breakpoints = {
 ${bounds}
 } as const
-${products
-  .map(
-    (product) => `
+
 /**
- * ${pascalCase(product)}'s theme: every property at its value in each scheme, with
- * the product roles in ${pascalCase(product)}'s colour and every colour that follows them.
- * The \`${productSelector(product).slice(1)}\` class in \`tokens.css\` follows the reader's
- * \`prefers-color-scheme\` only; a page that pins its scheme hands
- * \`${product}.light\` or \`${product}.dark\` to \`ThemeScope\` for the scheme it pins.
+ * The roles a product brings its own colour for, in light and in dark: the
+ * accent and the spotlight, each with what is drawn on it. The base fills them
+ * from the neutrals, since Kanso's brand is ink and paper.
  */
-const ${product}: {
-  readonly dark: Required<KuiTheme>
-  readonly light: Required<KuiTheme>
+const productRoles = [
+${PRODUCT_ROLES.map((role) => `  '${role}',`).join('\n')}
+] as const
+
+/** A role a product sets: one of {@link productRoles}. */
+type ProductRole = (typeof productRoles)[number]
+
+/**
+ * Every colour that follows a product role, in each scheme, and the role it
+ * follows, in the scheme it reads it from: \`primary\` and \`focus-ring\`
+ * follow the accent, \`on-primary\` the on-accent, and so on. A product role
+ * follows itself.
+ */
+const productFollowers: {
+  readonly [Scheme in 'dark' | 'light']: Readonly<
+    Partial<Record<keyof KuiTheme, readonly ['dark' | 'light', ProductRole]>>
+  >
 } = {
-  dark: {
-    ...dark,
-${productBlock(productEntries(allTokens, product), 2)}
-  },
-  light: {
-    ...light,
-${productBlock(productEntries(allTokens, product), 1)}
-  },
-}
-`,
+${['dark', 'light']
+  .map(
+    (scheme) => `  ${scheme}: {
+${followers[scheme]
+  .map(([name, from, role]) => `    '${name}': ['${from}', '${role}'],`)
+  .join('\n')}
+  },`,
   )
-  .join('')}
-export { breakpoints, ${[...products, 'dark', 'light'].toSorted().join(', ')} }
-export type { KuiTheme }
+  .join('\n')}
+}
+
+export { breakpoints, dark, light, productFollowers, productRoles }
+export type { KuiTheme, ProductRole }
 `
 }
 
@@ -713,76 +715,59 @@ async function prettify(filename, source) {
   return code
 }
 
-// A product's own values in one scheme, which its map spreads over the
-// defaults of that scheme.
-/** @param {ThemedEntry[]} own @param {1 | 2} index @returns {string} */
-function productBlock(own, index) {
-  return themeBlock(own, index)
-    .split('\n')
-    .map((line) => `  ${line}`)
-    .join('\n')
-}
+// The roles a product brings its own colour for. Each is a colour of
+// semantic.light and semantic.dark, which the base fills from the neutrals.
+const PRODUCT_ROLES = [
+  'accent',
+  'onAccent',
+  'accentSoft',
+  'onAccentSoft',
+  'accentOnInk',
+  'spotlight',
+  'onSpotlight',
+  'onSpotlightMuted',
+  'spotlightButton',
+  'onSpotlightButton',
+  'spotlightTonal',
+  'spotlightLine',
+]
 
-// Every colour a product's roles change, at its value under that product, as
-// [name, light, dark]. A colour aliasing a product role, a Material Design
-// role such as `primary` included, follows the product's value of it, so the
-// alias chain is walked again from the source with the product's roles in
-// place of the base's.
-/** @param {TransformedToken[]} allTokens @param {string} product @returns {ThemedEntry[]} */
-function productEntries(allTokens, product) {
-  /** @param {string} theme @returns {Map<string, string>} */
-  const rolesIn = (theme) =>
-    new Map(
-      allTokens
-        .filter(
-          (t) =>
-            t.path[0] === 'product' &&
-            t.path[1] === product &&
-            t.path[2] === theme,
-        )
-        .map((t) => [t.path[3] ?? '', String(t.$value)]),
-    )
-  /** @type {Record<string, Map<string, string>>} */
-  const roles = { dark: rolesIn('dark'), light: rolesIn('light') }
-  /** @param {string} theme @param {string} key @returns {string} */
-  const resolve = (theme, key) => {
-    const replaced = roles[theme]?.get(key)
-    if (replaced !== undefined) return replaced
+// Every colour that follows a product role, per scheme, as [property, scheme,
+// role]: a product role itself, and any colour whose alias chain reaches one,
+// a Material Design role such as `primary` included. The chain may cross
+// schemes, so the scheme a role is read from is kept with it.
+/** @param {TransformedToken[]} allTokens @returns {Record<string, Array<[string, string, string]>>} */
+function productFollowers(allTokens) {
+  const keys = colorKeys(allTokens)
+  for (const role of PRODUCT_ROLES) {
+    if (!keys.includes(role)) {
+      throw new Error(`Missing product role: semantic.*.${role}`)
+    }
+  }
+  /** @param {string} theme @param {string} key @returns {[string, string] | undefined} */
+  const follow = (theme, key) => {
+    if (PRODUCT_ROLES.includes(key)) return [theme, key]
     const alias = aliasOf(allTokens, 'semantic', theme, key)
     return alias?.[0] === 'semantic' && alias[1] && alias[2]
-      ? resolve(alias[1], alias[2])
-      : String(byPath(allTokens, 'semantic', theme, key))
+      ? follow(alias[1], alias[2])
+      : undefined
   }
-  return colorThemedEntries(allTokens).flatMap(([key, light, dark]) => {
-    const [ownLight, ownDark] = [resolve('light', key), resolve('dark', key)]
-    return ownLight === light && ownDark === dark
-      ? []
-      : [
-          /** @type {ThemedEntry} */ ([
-            cssVarName('colors', key),
-            ownLight,
-            ownDark,
-          ]),
-        ]
-  })
-}
-
-// The products with a colour of their own, each a group under product.* that
-// replaces the product roles it names, per scheme.
-/** @param {TransformedToken[]} allTokens @returns {string[]} */
-function productNames(allTokens) {
-  return [
-    ...new Set(
-      allTokens
-        .filter((t) => t.path[0] === 'product')
-        .map((t) => t.path[1] ?? ''),
-    ),
-  ]
-}
-
-/** @param {string} product @returns {string} */
-function productSelector(product) {
-  return `.${CSS_VAR_PREFIX}-theme-${kebabCase(product)}`
+  /** @param {string} theme @returns {Array<[string, string, string]>} */
+  const inScheme = (theme) =>
+    keys
+      .flatMap((key) => {
+        const followed = follow(theme, key)
+        return followed
+          ? [
+              /** @type {[string, string, string]} */ ([
+                cssVarName('colors', key),
+                ...followed,
+              ]),
+            ]
+          : []
+      })
+      .toSorted(([a], [b]) => a.localeCompare(b))
+  return { dark: inScheme('dark'), light: inScheme('light') }
 }
 
 /** @param {string[]} lines @returns {string[]} */

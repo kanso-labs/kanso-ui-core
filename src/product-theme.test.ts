@@ -1,0 +1,223 @@
+import { describe, expect, it } from 'vitest'
+
+import type { KuiTheme, ProductColors, ProductPalette } from './index.ts'
+
+import {
+  defineProductTheme,
+  productRoles,
+  ProductThemeError,
+} from './product-theme.ts'
+import { demoProductThemes } from './themes.ts'
+import { dark, light, productFollowers } from './tokens/defaults.ts'
+import source from './tokens/design.tokens.json' with { type: 'json' }
+
+const { palette } = demoProductThemes.violet.productTheme
+const SCHEMES = ['light', 'dark'] as const
+
+/** The base's own product roles in one scheme: ink and its neutrals. */
+function neutral(map: Required<KuiTheme>): ProductColors {
+  return {
+    accent: map['--kui-color-accent'],
+    accentOnInk: map['--kui-color-accent-on-ink'],
+    accentSoft: map['--kui-color-accent-soft'],
+    onAccent: map['--kui-color-on-accent'],
+    onAccentSoft: map['--kui-color-on-accent-soft'],
+    onSpotlight: map['--kui-color-on-spotlight'],
+    onSpotlightButton: map['--kui-color-on-spotlight-button'],
+    onSpotlightMuted: map['--kui-color-on-spotlight-muted'],
+    spotlight: map['--kui-color-spotlight'],
+    spotlightButton: map['--kui-color-spotlight-button'],
+    spotlightLine: map['--kui-color-spotlight-line'],
+    spotlightTonal: map['--kui-color-spotlight-tonal'],
+  }
+}
+
+/** What a call throws, or undefined. */
+function thrown(call: () => unknown): unknown {
+  try {
+    call()
+  } catch (error) {
+    return error
+  }
+  return undefined
+}
+
+/** A theme read by any property name. */
+function valueOf(map: KuiTheme, property: string): string | undefined {
+  const view: Readonly<Partial<Record<string, string>>> = map
+  return view[property]
+}
+
+/**
+ * The sample's palette with one scheme's colours changed, as JavaScript, which
+ * the type does not hold, could write it: what defineProductTheme checks at run
+ * time.
+ */
+function withColors(
+  scheme: 'dark' | 'light',
+  colors: Readonly<Record<string, unknown>>,
+): ProductPalette {
+  return { ...palette, [scheme]: { ...palette[scheme], ...colors } }
+}
+
+describe('the product roles', () => {
+  it('are the accent and the spotlight, each with what is drawn on it', () => {
+    expect(productRoles).toEqual([
+      'accent',
+      'onAccent',
+      'accentSoft',
+      'onAccentSoft',
+      'accentOnInk',
+      'spotlight',
+      'onSpotlight',
+      'onSpotlightMuted',
+      'spotlightButton',
+      'onSpotlightButton',
+      'spotlightTonal',
+      'spotlightLine',
+    ])
+    for (const role of productRoles) {
+      expect(source.semantic.light).toHaveProperty(role)
+      expect(source.semantic.dark).toHaveProperty(role)
+    }
+  })
+
+  it('carry every Material Design role that aliases one of them', () => {
+    for (const scheme of SCHEMES) {
+      expect(productFollowers[scheme]).toMatchObject({
+        '--kui-color-accent': [scheme, 'accent'],
+        '--kui-color-focus-ring': [scheme, 'accent'],
+        '--kui-color-inverse-primary': [scheme, 'accentOnInk'],
+        '--kui-color-on-primary': [scheme, 'onAccent'],
+        '--kui-color-on-primary-container': [scheme, 'onAccentSoft'],
+        '--kui-color-on-tertiary': [scheme, 'onAccentSoft'],
+        '--kui-color-primary': [scheme, 'accent'],
+        '--kui-color-primary-container': [scheme, 'accentSoft'],
+        '--kui-color-surface-tint': [scheme, 'accent'],
+        '--kui-color-tertiary': [scheme, 'accentSoft'],
+      })
+      // The neutrals the base fills the roles from stay the base's.
+      expect(Object.keys(productFollowers[scheme])).not.toContain(
+        '--kui-color-ink',
+      )
+      expect(Object.keys(productFollowers[scheme])).not.toContain(
+        '--kui-color-secondary',
+      )
+    }
+  })
+})
+
+describe('defineProductTheme', () => {
+  const theme = defineProductTheme(palette)
+
+  it("puts the product's colours over the defaults, in each scheme", () => {
+    expect(theme.light).toEqual({ ...light, ...theme.changes.light })
+    expect(theme.dark).toEqual({ ...dark, ...theme.changes.dark })
+    for (const scheme of SCHEMES) {
+      const followers = Object.entries(productFollowers[scheme])
+
+      expect(followers.length).toBeGreaterThan(0)
+      expect(
+        followers.filter(
+          ([property, [from, role]]) =>
+            valueOf(theme[scheme], property) !== palette[from][role],
+        ),
+      ).toEqual([])
+    }
+  })
+
+  it('moves the accent and every role that reads it', () => {
+    for (const scheme of SCHEMES) {
+      const { accent } = palette[scheme]
+
+      expect(accent).not.toBe(
+        (scheme === 'dark' ? dark : light)['--kui-color-accent'],
+      )
+      expect(theme[scheme]['--kui-color-accent']).toBe(accent)
+      expect(theme[scheme]['--kui-color-primary']).toBe(accent)
+      expect(theme[scheme]['--kui-color-focus-ring']).toBe(accent)
+    }
+  })
+
+  it('lists as changes only colours, the same ones in both schemes, each moved in one of them', () => {
+    const names = Object.keys(theme.changes.light)
+    const moved = (name: string) =>
+      valueOf(theme.light, name) !== valueOf(light, name) ||
+      valueOf(theme.dark, name) !== valueOf(dark, name)
+
+    expect(names.length).toBeGreaterThan(0)
+    expect(Object.keys(theme.changes.dark)).toEqual(names)
+    expect(names.filter((name) => !name.startsWith('--kui-color-'))).toEqual([])
+    expect(names.filter((name) => !moved(name))).toEqual([])
+    expect(
+      Object.keys(light).filter((name) => moved(name) && !names.includes(name)),
+    ).toEqual([])
+  })
+
+  it('keeps a frozen copy of the palette it was built from', () => {
+    expect(theme.palette).toEqual(palette)
+    expect(Object.isFrozen(theme.palette.light)).toBe(true)
+    expect(Object.isFrozen(theme.light)).toBe(true)
+  })
+
+  it('takes the base itself, which clears every target, and moves nothing', () => {
+    const base = defineProductTheme({
+      dark: neutral(dark),
+      light: neutral(light),
+    })
+
+    expect(base.light).toEqual(light)
+    expect(base.dark).toEqual(dark)
+    expect(base.changes.light).toEqual({})
+  })
+
+  it('rejects a palette below a contrast target, naming every pair it misses', () => {
+    const error = thrown(() =>
+      defineProductTheme(withColors('dark', { onAccent: '#9a80c0' })),
+    )
+    if (!(error instanceof ProductThemeError)) throw error
+
+    expect(
+      error.failures.map(({ foreground, ground, scheme, target }) => [
+        scheme,
+        foreground,
+        ground,
+        target,
+      ]),
+    ).toEqual([
+      ['dark', 'on-accent', 'accent', 4.5],
+      ['dark', 'on-primary', 'primary', 4.5],
+    ])
+    expect(error.failures.filter(({ ratio }) => ratio >= 4.5)).toEqual([])
+    expect(error.message).toContain('dark: on-accent on accent at')
+  })
+
+  it('rejects a spotlight line that cannot be seen', () => {
+    expect(() =>
+      defineProductTheme(
+        withColors('light', { spotlightLine: 'rgba(255, 255, 255, 0.2)' }),
+      ),
+    ).toThrow(/light: spotlight-line on spotlight at [\d.]+:1, below 3:1/u)
+  })
+
+  it('rejects a palette missing a scheme, a role, naming one it lacks, or holding a value it cannot read', () => {
+    for (const scheme of SCHEMES) {
+      for (const missing of [undefined, null, 'violet']) {
+        const without: ProductPalette = { ...palette, [scheme]: missing }
+
+        expect(() => defineProductTheme(without)).toThrow(
+          new TypeError(`the palette has no ${scheme} colours`),
+        )
+      }
+    }
+    expect(() =>
+      defineProductTheme(withColors('light', { accent: undefined })),
+    ).toThrow(/light\.accent takes a #rrggbb or rgba\(\) colour/u)
+    expect(() =>
+      defineProductTheme(withColors('dark', { primary: '#000000' })),
+    ).toThrow(/dark has no product role primary/u)
+    expect(() =>
+      defineProductTheme(withColors('light', { accent: 'indigo' })),
+    ).toThrow(TypeError)
+  })
+})
