@@ -43,8 +43,9 @@ among them. `defineProductTheme` holds the colours to Kanso's contrast targets,
 WCAG 2's 4.5:1 for text and 3:1 for the rest, in both schemes, and throws a
 `ProductThemeError` naming each pair that misses one. The theme it returns holds
 `light` and `dark`, every property at its value in that scheme, and `changes`,
-only the colours the product moves. Both libraries' `ThemeScope` is to take it
-as `productTheme`.
+every colour that follows a product role, those it leaves at the default
+included, so a scope setting them replaces any product around it. Both
+libraries' `ThemeScope` is to take it as `productTheme`.
 
 ## Development
 

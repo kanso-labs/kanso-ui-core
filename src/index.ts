@@ -17,6 +17,7 @@ export type {
   ProductPalette,
   ProductRole,
   ProductTheme,
+  Scheme,
 } from './product-theme.ts'
 export { breakpoints, dark, light } from './tokens/defaults.ts'
 export type { KuiTheme } from './tokens/defaults.ts'
