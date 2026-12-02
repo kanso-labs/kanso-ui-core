@@ -14,20 +14,6 @@ import source from './tokens/design.tokens.json' with { type: 'json' }
 const { palette } = demoProductThemes.violet.productTheme
 const SCHEMES = ['light', 'dark'] as const
 
-// Whether a value is shaped like a palette as far as a JavaScript caller,
-// whom the type does not hold, can be trusted: two schemes of colours. What
-// defineProductTheme checks at run time is the rest.
-function isPaletteShaped(value: unknown): value is ProductPalette {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'dark' in value &&
-    typeof value.dark === 'object' &&
-    'light' in value &&
-    typeof value.light === 'object'
-  )
-}
-
 /** The base's own product roles in one scheme: ink and its neutrals. */
 function neutral(map: Required<KuiTheme>): ProductColors {
   return {
@@ -62,17 +48,16 @@ function valueOf(map: KuiTheme, property: string): string | undefined {
   return view[property]
 }
 
-/** The sample's palette with one scheme's colours changed, as JavaScript could write it. */
+/**
+ * The sample's palette with one scheme's colours changed, as JavaScript, which
+ * the type does not hold, could write it: what defineProductTheme checks at run
+ * time.
+ */
 function withColors(
   scheme: 'dark' | 'light',
   colors: Readonly<Record<string, unknown>>,
 ): ProductPalette {
-  const changed: unknown = {
-    ...palette,
-    [scheme]: { ...palette[scheme], ...colors },
-  }
-  if (!isPaletteShaped(changed)) throw new Error('not a palette')
-  return changed
+  return { ...palette, [scheme]: { ...palette[scheme], ...colors } }
 }
 
 describe('the product roles', () => {
