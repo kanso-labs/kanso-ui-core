@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/kanso-labs/kanso-ui-core/compare/v0.6.0...v0.6.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **tokens:** list every product follower in a product theme's changes ([#161](https://github.com/kanso-labs/kanso-ui-core/issues/161)) ([6e8a845](https://github.com/kanso-labs/kanso-ui-core/commit/6e8a845370115f3dfb89de2601f6bde552416a07))
+
 ## [0.6.0](https://github.com/kanso-labs/kanso-ui-core/compare/v0.5.0...v0.6.0) (2026-12-02)
 
 
