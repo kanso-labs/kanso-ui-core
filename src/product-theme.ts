@@ -23,6 +23,7 @@ type ContrastFailure = {
   readonly ground: string
   /** The ratio it is drawn at. */
   readonly ratio: number
+  /** The scheme the pair is drawn in. */
   readonly scheme: Scheme
   /** WCAG 2's bar: 4.5 for text, 3 for everything else. */
   readonly target: number
@@ -40,8 +41,10 @@ type ProductPalette = {
 /** A product's theme, as {@link defineProductTheme} builds it. */
 type ProductTheme = {
   /**
-   * Only the colours the product moves, with the same properties in both
-   * schemes, each at its value in that scheme.
+   * Every colour that follows a product role, with the same properties in both
+   * schemes, each at its value in that scheme. It lists a colour the product
+   * leaves at its default too, so a scope declaring it replaces whatever
+   * product is set around it rather than only the colours this one moves.
    */
   readonly changes: { readonly dark: KuiTheme; readonly light: KuiTheme }
   /** Every property at its value in the dark scheme, the product's colours in. */
@@ -52,6 +55,7 @@ type ProductTheme = {
   readonly palette: ProductPalette
 }
 
+/** A colour scheme, as a product's palette and theme are keyed by it. */
 type Scheme = 'dark' | 'light'
 
 /** Thrown by {@link defineProductTheme} for a palette below a contrast target. */
@@ -145,16 +149,16 @@ function defineProductTheme(palette: ProductPalette): ProductTheme {
     }),
   )
   if (failures.length > 0) throw new ProductThemeError(failures)
-  const moved = Object.keys(maps.light).filter((property) =>
-    SCHEMES.some(
-      (scheme) =>
-        read(maps[scheme])[property] !== read(DEFAULTS[scheme])[property],
-    ),
+  // Every follower, not only those this palette moves: a product scope inside
+  // another has to set each colour the outer one may have moved, or it keeps
+  // the outer product's value wherever its own equals the default.
+  const following = Object.keys(maps.light).filter((property) =>
+    SCHEMES.some((scheme) => Object.hasOwn(productFollowers[scheme], property)),
   )
   const changesIn = (scheme: Scheme): KuiTheme =>
     Object.freeze(
       Object.fromEntries(
-        moved.map((property) => [property, read(maps[scheme])[property]]),
+        following.map((property) => [property, read(maps[scheme])[property]]),
       ),
     )
   return Object.freeze({
@@ -177,5 +181,6 @@ export type {
   ProductPalette,
   ProductRole,
   ProductTheme,
+  Scheme,
 }
 export { defineProductTheme, productRoles, ProductThemeError }

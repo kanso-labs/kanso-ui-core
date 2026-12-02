@@ -139,19 +139,43 @@ describe('defineProductTheme', () => {
     }
   })
 
-  it('lists as changes only colours, the same ones in both schemes, each moved in one of them', () => {
+  it('lists as changes every colour that follows a product role, the same ones in both schemes', () => {
     const names = Object.keys(theme.changes.light)
-    const moved = (name: string) =>
-      valueOf(theme.light, name) !== valueOf(light, name) ||
-      valueOf(theme.dark, name) !== valueOf(dark, name)
+    const followers = new Set(
+      SCHEMES.flatMap((scheme) => Object.keys(productFollowers[scheme])),
+    )
 
-    expect(names.length).toBeGreaterThan(0)
+    expect(names.toSorted()).toEqual([...followers].toSorted())
     expect(Object.keys(theme.changes.dark)).toEqual(names)
     expect(names.filter((name) => !name.startsWith('--kui-color-'))).toEqual([])
-    expect(names.filter((name) => !moved(name))).toEqual([])
-    expect(
-      Object.keys(light).filter((name) => moved(name) && !names.includes(name)),
-    ).toEqual([])
+    for (const scheme of SCHEMES) {
+      expect(
+        names.filter(
+          (name) =>
+            valueOf(theme.changes[scheme], name) !==
+            valueOf(theme[scheme], name),
+        ),
+      ).toEqual([])
+    }
+  })
+
+  it('lists a colour the product leaves at its default, so a scope replaces the product around it', () => {
+    // A second product, differing from the sample only in a role the sample
+    // leaves at the base's value.
+    const outer = defineProductTheme({
+      ...palette,
+      light: { ...palette.light, spotlightButton: '#f3ecfb' },
+    })
+    const button = '--kui-color-spotlight-button'
+
+    expect(palette.light.spotlightButton).toBe(light[button])
+    expect(outer.light[button]).not.toBe(light[button])
+    for (const scheme of SCHEMES) {
+      // The sample declared inside the other, over what the other resolves to.
+      const nested = { ...outer[scheme], ...theme.changes[scheme] }
+
+      expect(nested).toEqual(theme[scheme])
+    }
   })
 
   it('keeps a frozen copy of the palette it was built from', () => {
@@ -168,7 +192,8 @@ describe('defineProductTheme', () => {
 
     expect(base.light).toEqual(light)
     expect(base.dark).toEqual(dark)
-    expect(base.changes.light).toEqual({})
+    expect({ ...light, ...base.changes.light }).toEqual(light)
+    expect({ ...dark, ...base.changes.dark }).toEqual(dark)
   })
 
   it('rejects a palette below a contrast target, naming every pair it misses', () => {

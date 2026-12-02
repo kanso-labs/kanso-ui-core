@@ -150,8 +150,10 @@ the main entry, turns it into a `ProductTheme`:
 
 - `light` and `dark`, every property in each scheme with the product's colours
   in, written as the defaults of that scheme spread under the product's values;
-- `changes`, only the colours the product moves, the same properties in both
-  schemes;
+- `changes`, every colour that follows a product role, the same properties in
+  both schemes, those the product leaves at the default included: a scope
+  declaring only what one product moves keeps another product's value, set
+  around it, wherever the inner one matches the default;
 - `palette`, a frozen copy of what it was built from.
 
 Every colour aliasing a product role, a Material Design role such as `primary`
