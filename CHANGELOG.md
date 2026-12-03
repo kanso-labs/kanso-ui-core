@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/kanso-labs/kanso-ui-core/compare/v0.6.1...v0.6.2) (2026-12-03)
+
+
+### Dependencies
+
+* update dependency tsdown to v0.23.8 ([#163](https://github.com/kanso-labs/kanso-ui-core/issues/163)) ([1ab6756](https://github.com/kanso-labs/kanso-ui-core/commit/1ab67565ace7656fedf66abc8f533f43f7f3f81f))
+
 ## [0.6.1](https://github.com/kanso-labs/kanso-ui-core/compare/v0.6.0...v0.6.1) (2026-12-02)
 
 
