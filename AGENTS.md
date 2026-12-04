@@ -148,13 +148,21 @@ and 12%. The base sets its own fill, translucent white, which clears all three.
 A demo scheme or a product palette that sets a spotlight without a fill of its
 own has one worked out by `tonalFill` in `src/contrast.ts`: as much of
 `on-spotlight` mixed into `spotlight`, up to Kanso's 16%, as keeps
-`on-spotlight` at 4.5:1 under the pressed layer, written as an opaque `#rrggbb`.
-The base's translucent white, laid over a scheme's own spotlight, left
-Editorial's label at 4.42:1 at rest. `src/contrast.ts` holds the label to 4.5:1
+`on-spotlight` at 4.55:1 under the pressed layer, written as an opaque
+`#rrggbb`. **The search aims above WCAG's bar on purpose**: browsers differ by a
+step of rounding when they composite a translucent layer, and a label held at
+4.502:1, as Nordic's pressed label was, drops below 4.5:1 with one channel a
+step off. The pairs, `defineProductTheme` and the tests still hold every label
+to 4.5:1; only the search aims for 4.55:1, so a fill it works out keeps the
+margin. The base's translucent white, laid over a scheme's own spotlight, left
+Editorial's label at 4.43:1 at rest. `src/contrast.ts` holds the label to 4.5:1
 at rest, under hover and when pressed, a ground such as
 `on-spotlight at pressed over spotlight-tonal over spotlight` painting each
 layer over the one below it, and `src/spotlight-tonal.test.ts` pins the ratios
-for every scheme.
+for every scheme. **Every composite is rounded to 8 bits a channel**, at each
+layer, as a browser paints it: `over` rounds what it returns, so `tonalFill`'s
+search and every pair judge the colour drawn. Blended in floating point, the
+violet sample's pressed label read 4.5025:1 on a fill that draws it at 4.495:1.
 
 **A product brings its own colour through `defineProductTheme`**, and keeps it
 in its own package: nothing of any product's lives here, since Kanso and Kanso

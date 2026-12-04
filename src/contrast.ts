@@ -1,8 +1,9 @@
 // Kanso's contrast targets and the pairs they hold, for the base's tests and
 // for defineProductTheme, which holds a product's colours to the same pairs
 // the base clears. WCAG 2's ratio, with a translucent colour painted over its
-// ground first. Also the spotlight's tonal fill a scheme leaves unset, which
-// is worked out from the same ratio.
+// ground first, at 8 bits a channel as the screen draws it. Also the
+// spotlight's tonal fill a scheme leaves unset, which is worked out from the
+// same ratio.
 
 /** WCAG 2's bar for text and the glyphs that carry meaning. */
 const TEXT = 4.5
@@ -156,14 +157,17 @@ function luminance([red, green, blue]: Rgba): number {
 }
 
 /**
- * A colour painted over an opaque ground, as the eye sees it, at `opacity`
- * of its own alpha: a state layer is its colour at the layer's strength.
+ * A colour painted over an opaque ground, as the screen draws it, at
+ * `opacity` of its own alpha: a state layer is its colour at the layer's
+ * strength. A browser composites each layer into 8 bits a channel, so each
+ * channel is rounded, and a stack of layers is rounded at every step: a ratio
+ * worked out in floating point can clear 4.5:1 while the colour drawn misses.
  */
 function over(color: string, ground: Rgba, opacity = 1): Rgba {
   const [red, green, blue, colorAlpha] = parseColor(color)
   const alpha = colorAlpha * opacity
   const mix = (top: number, bottom: number) =>
-    top * alpha + bottom * (1 - alpha)
+    Math.round(top * alpha + bottom * (1 - alpha))
   return [mix(red, ground[0]), mix(green, ground[1]), mix(blue, ground[2]), 1]
 }
 
@@ -234,6 +238,12 @@ function ratioOf(
 // laid over the spotlight: 16%, in thousandths.
 const TONAL_STRENGTH = 160
 
+// The ratio the search aims for under the pressed layer, above WCAG 2's bar.
+// Browsers differ by a step of rounding when they composite a translucent
+// layer, so a fill that clears 4.5:1 by a hair here can miss with one channel
+// a step off on screen. The pairs still hold every scheme to TEXT.
+const TONAL_TARGET = 4.55
+
 // A colour's channels as `#rrggbb`.
 function hexOf([red, green, blue]: Rgba): string {
   return `#${[red, green, blue]
@@ -243,12 +253,13 @@ function hexOf([red, green, blue]: Rgba): string {
 
 /**
  * The spotlight's tonal fill for a scheme that sets no fill of its own: as
- * much of `onSpotlight` mixed into `spotlight` as keeps `onSpotlight` at 4.5:1
- * on it with the pressed state layer, `pressed`, painted over it, up to
- * Kanso's 16%. The hover layer is lighter than the pressed one, so the label
- * clears it too. Where even the bare spotlight misses under the pressed
- * layer, the fill is the spotlight itself, and the pressed pair names the
- * miss.
+ * much of `onSpotlight` mixed into `spotlight` as keeps `onSpotlight` at
+ * 4.55:1 on it with the pressed state layer, `pressed`, painted over it, up
+ * to Kanso's 16%: a margin over 4.5:1 for a browser that rounds a channel a
+ * step the other way. The hover layer is lighter than the pressed one, so
+ * the label clears it too. Where even the bare spotlight falls short of the
+ * aim under the pressed layer, the fill is the spotlight itself, and the
+ * pressed pair names a miss of 4.5:1.
  */
 function tonalFill(
   spotlight: string,
@@ -270,7 +281,7 @@ function tonalFill(
   }
   const clears = (fill: Rgba): boolean => {
     const layer = over(onSpotlight, fill, pressed)
-    return contrast(over(onSpotlight, layer), layer) >= TEXT
+    return contrast(over(onSpotlight, layer), layer) >= TONAL_TARGET
   }
   let thousandths = TONAL_STRENGTH
   while (thousandths > 0 && !clears(fillAt(thousandths))) thousandths -= 1
