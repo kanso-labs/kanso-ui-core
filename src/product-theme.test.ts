@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { KuiTheme, ProductColors, ProductPalette } from './index.ts'
 
+import { tonalFill } from './contrast.ts'
 import {
   defineProductTheme,
   productRoles,
@@ -120,10 +121,62 @@ describe('defineProductTheme', () => {
       expect(
         followers.filter(
           ([property, [from, role]]) =>
-            valueOf(theme[scheme], property) !== palette[from][role],
+            valueOf(theme[scheme], property) !==
+            (palette[from][role] ?? theme[from]['--kui-color-spotlight-tonal']),
         ),
       ).toEqual([])
     }
+  })
+
+  it('works out the tonal fill a palette leaves out, from the spotlight and its label', () => {
+    expect(palette.light.spotlightTonal).toBeUndefined()
+    expect(palette.dark.spotlightTonal).toBeUndefined()
+    for (const scheme of SCHEMES) {
+      const { onSpotlight, spotlight } = palette[scheme]
+
+      expect(theme[scheme]['--kui-color-spotlight-tonal']).toBe(
+        tonalFill(spotlight, onSpotlight, 0.12),
+      )
+    }
+    expect(theme.light['--kui-color-spotlight-tonal']).toBe('#7a52a9')
+    expect(theme.dark['--kui-color-spotlight-tonal']).toBe('#705299')
+  })
+
+  it('keeps a tonal fill the palette sets', () => {
+    const own = defineProductTheme(
+      withColors('light', { spotlightTonal: '#7249a5' }),
+    )
+
+    expect(own.light['--kui-color-spotlight-tonal']).toBe('#7249a5')
+    expect(own.dark['--kui-color-spotlight-tonal']).toBe('#705299')
+  })
+
+  it('rejects a tonal fill whose label misses 4.5:1 under the state layers', () => {
+    const error = thrown(() =>
+      defineProductTheme(
+        withColors('light', { spotlightTonal: 'rgba(255, 255, 255, 0.16)' }),
+      ),
+    )
+    if (!(error instanceof ProductThemeError)) throw error
+
+    expect(
+      error.failures.map(({ foreground, ground, scheme }) => [
+        scheme,
+        foreground,
+        ground,
+      ]),
+    ).toEqual([
+      [
+        'light',
+        'on-spotlight',
+        'on-spotlight at hover over spotlight-tonal over spotlight',
+      ],
+      [
+        'light',
+        'on-spotlight',
+        'on-spotlight at pressed over spotlight-tonal over spotlight',
+      ],
+    ])
   })
 
   it('moves the accent and every role that reads it', () => {
@@ -244,5 +297,8 @@ describe('defineProductTheme', () => {
     expect(() =>
       defineProductTheme(withColors('light', { accent: 'indigo' })),
     ).toThrow(TypeError)
+    expect(() =>
+      defineProductTheme(withColors('dark', { spotlightTonal: 'indigo' })),
+    ).toThrow(/dark\.spotlightTonal takes a #rrggbb or rgba\(\) colour/u)
   })
 })

@@ -1,6 +1,7 @@
 import type { ProductTheme } from './product-theme.ts'
 import type { KuiTheme } from './tokens/defaults.ts'
 
+import { tonalFill } from './contrast.ts'
 import { kansoAsRole, kansoFromDefault, kansoFromRole } from './kanso-roles.ts'
 import { defineProductTheme } from './product-theme.ts'
 import { dark, light } from './tokens/defaults.ts'
@@ -22,7 +23,9 @@ import { dark, light } from './tokens/defaults.ts'
 // scheme the page never chose. No other group differs between the schemes, so
 // a partial map over the others reads the same everywhere. src/themes.test.ts
 // holds them to that. Kanso's own colours and shadows are read off the
-// Material Design roles each scheme states, by withKanso below.
+// Material Design roles each scheme states, by withKanso below, and the
+// spotlight's tonal fill is worked out from the spotlight and its content
+// colour unless a scheme states its own.
 //
 // Every pair a component renders clears WCAG AA, 4.5:1 for text and 3:1 for
 // the outline rule, the bar the libraries' own tokens hold to. That is checked
@@ -1157,6 +1160,11 @@ function withKanso(scheme: 'dark' | 'light', theme: KuiTheme): KuiTheme {
         at(`--kui-color-${kanso}`),
       ]),
     ),
+    '--kui-color-spotlight-tonal': tonalFill(
+      role(kansoAsRole.spotlight),
+      role(kansoAsRole['on-spotlight']),
+      Number(at('--kui-state-layer-opacity-kanso-pressed')),
+    ),
     '--kui-shadow-kanso-1': shadow(1),
     '--kui-shadow-kanso-2': shadow(2),
     '--kui-shadow-kanso-3': shadow(3),
@@ -1188,7 +1196,8 @@ type DemoThemeName = keyof typeof demoThemes
 // The sample product colour, for the stories, tests and demos that show how a
 // product brings its own colour: a product theme like any product's, named
 // for its colour rather than after a product. It clears the contrast targets
-// defineProductTheme holds every product to.
+// defineProductTheme holds every product to, and leaves the spotlight's tonal
+// fill for defineProductTheme to work out.
 const violet: DemoProductTheme = {
   description:
     'A deep violet for the accent and the spotlight, lifted to a pale violet in dark, over ink and paper.',
@@ -1206,7 +1215,6 @@ const violet: DemoProductTheme = {
       spotlight: '#553186',
       spotlightButton: '#ffffff',
       spotlightLine: 'rgba(255, 255, 255, 0.6)',
-      spotlightTonal: 'rgba(255, 255, 255, 0.14)',
     },
     light: {
       accent: '#6b3fa0',
@@ -1220,7 +1228,6 @@ const violet: DemoProductTheme = {
       spotlight: '#6b3fa0',
       spotlightButton: '#fafafa',
       spotlightLine: 'rgba(255, 255, 255, 0.6)',
-      spotlightTonal: 'rgba(255, 255, 255, 0.16)',
     },
   }),
 }

@@ -4,8 +4,10 @@
 // backwards. src/tokens/kanso.test.ts holds this to that table.
 //
 // The spotlight family and the focus ring have no role of their own; a scheme
-// draws them as it draws its primary. Caution and the spotlight's tonal fill
-// have neither, and take the default of the scheme a scheme is drawn in.
+// draws them as it draws its primary. The spotlight's tonal fill is worked out
+// from the spotlight and its content colour, by tonalFill in src/contrast.ts,
+// so that its label clears 4.5:1 under the pressed state layer. Caution has
+// neither, and takes the default of the scheme a scheme is drawn in.
 
 /** Kanso colour → the Material Design role the base aliases to it. */
 const kansoFromRole = {
@@ -49,7 +51,9 @@ const kansoFromDefault = [
   'caution-soft',
   'caution-stripe',
   'on-caution-soft',
-  'spotlight-tonal',
 ] as const
 
-export { kansoAsRole, kansoFromDefault, kansoFromRole }
+/** Kanso colours worked out from the others a scheme draws. */
+const kansoDerived = ['spotlight-tonal'] as const
+
+export { kansoAsRole, kansoDerived, kansoFromDefault, kansoFromRole }
