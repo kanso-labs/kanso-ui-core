@@ -26,7 +26,10 @@ type SchemeColors = Readonly<Partial<Record<string, string>>>
 // translucent `a` painted on `b`, and `a at hover` is `a` painted at the
 // strength of Kanso's hover state layer, `--kui-state-layer-opacity-kanso-hover`.
 // A control's hover and pressed layers are its content colour, so the tonal
-// action's label is held under both as well as at rest.
+// action's label is held under both as well as at rest. Status text, in
+// positive, caution, negative or critical, sits on paper or kanso-surface
+// only, as Kanso's notes say: on surface-sunken or container a component uses
+// the -soft pair or ink, so the status colours are held on those two grounds.
 const GROUNDS = ['paper', 'kanso-surface', 'surface-sunken', 'container']
 const kansoPairs: readonly ContrastPair[] = [
   ...GROUNDS.flatMap((ground) => [
@@ -238,17 +241,52 @@ function ratioOf(
 // laid over the spotlight: 16%, in thousandths.
 const TONAL_STRENGTH = 160
 
-// The ratio the search aims for under the pressed layer, above WCAG 2's bar.
-// Browsers differ by a step of rounding when they composite a translucent
-// layer, so a fill that clears 4.5:1 by a hair here can miss with one channel
-// a step off on screen. The pairs still hold every scheme to TEXT.
-const TONAL_TARGET = 4.55
+// The ratio a search for a colour aims for, above WCAG 2's bar: tonalFill's
+// under the pressed layer, and statusShade's on each ground. Browsers differ
+// by a step of rounding when they composite a translucent layer, so a colour
+// that clears 4.5:1 by a hair here can miss with one channel a step off on
+// screen. The pairs still hold every scheme to TEXT.
+const AIM = 4.55
 
 // A colour's channels as `#rrggbb`.
 function hexOf([red, green, blue]: Rgba): string {
   return `#${[red, green, blue]
     .map((channel) => channel.toString(16).padStart(2, '0'))
     .join('')}`
+}
+
+/**
+ * A status colour a scheme inherits, as text on the scheme's own grounds: the
+ * colour itself where it clears 4.55:1 on every ground, and otherwise the
+ * least shade of it that does, mixed toward black on a ground lighter than
+ * the colour and toward white on a darker one, in thousandths, so the hue
+ * stays. Where even black or white misses, it is that, and the pairs name
+ * the miss.
+ */
+function statusShade(color: string, grounds: readonly string[]): string {
+  const base = parseColor(color)
+  const under = grounds.map((ground) => parseColor(ground))
+  const toward: Rgba = under.every(
+    (ground) => luminance(ground) >= luminance(base),
+  )
+    ? [0, 0, 0, 1]
+    : [255, 255, 255, 1]
+  const shadeAt = (thousandths: number): Rgba => {
+    const strength = thousandths / 1000
+    const mix = (top: number, bottom: number): number =>
+      Math.round(top * strength + bottom * (1 - strength))
+    return [
+      mix(toward[0], base[0]),
+      mix(toward[1], base[1]),
+      mix(toward[2], base[2]),
+      1,
+    ]
+  }
+  const clears = (shade: Rgba): boolean =>
+    under.every((ground) => contrast(shade, ground) >= AIM)
+  let thousandths = 0
+  while (thousandths < 1000 && !clears(shadeAt(thousandths))) thousandths += 1
+  return thousandths === 0 ? color : hexOf(shadeAt(thousandths))
 }
 
 /**
@@ -281,7 +319,7 @@ function tonalFill(
   }
   const clears = (fill: Rgba): boolean => {
     const layer = over(onSpotlight, fill, pressed)
-    return contrast(over(onSpotlight, layer), layer) >= TONAL_TARGET
+    return contrast(over(onSpotlight, layer), layer) >= AIM
   }
   let thousandths = TONAL_STRENGTH
   while (thousandths > 0 && !clears(fillAt(thousandths))) thousandths -= 1
@@ -298,6 +336,7 @@ export {
   parseColor,
   ratioOf,
   rolePairs,
+  statusShade,
   TEXT,
   tonalFill,
 }

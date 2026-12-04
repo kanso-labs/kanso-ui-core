@@ -1,8 +1,13 @@
 import type { ProductTheme } from './product-theme.ts'
 import type { KuiTheme } from './tokens/defaults.ts'
 
-import { tonalFill } from './contrast.ts'
-import { kansoAsRole, kansoFromDefault, kansoFromRole } from './kanso-roles.ts'
+import { statusShade, tonalFill } from './contrast.ts'
+import {
+  kansoAsRole,
+  kansoFromDefault,
+  kansoFromRole,
+  statusFrom,
+} from './kanso-roles.ts'
 import { defineProductTheme } from './product-theme.ts'
 import { dark, light } from './tokens/defaults.ts'
 
@@ -25,7 +30,10 @@ import { dark, light } from './tokens/defaults.ts'
 // holds them to that. Kanso's own colours and shadows are read off the
 // Material Design roles each scheme states, by withKanso below, and the
 // spotlight's tonal fill is worked out from the spotlight and its content
-// colour unless a scheme states its own.
+// colour unless a scheme states its own. A status colour a scheme leaves to
+// the default is shaded until it clears as text on the scheme's own paper and
+// kanso-surface. src/themes.test.ts holds every scheme to the pairs Kanso's
+// usage notes name.
 //
 // Every pair a component renders clears WCAG AA, 4.5:1 for text and 3:1 for
 // the outline rule, the bar the libraries' own tokens hold to. That is checked
@@ -1137,6 +1145,11 @@ const terminal: DemoTheme = {
 // Material Design roles, read off the roles a scheme already states, as
 // src/kanso-roles.ts lists them, so a scheme draws a Kanso component in its
 // own palette. A token a scheme states itself wins.
+//
+// A status colour the scheme does not state, caution in every scheme today,
+// is the default's, shaded by statusShade where the default misses 4.55:1 as
+// text on the scheme's own paper or kanso-surface, the grounds Kanso draws
+// status text on. One the scheme states is kept as it is.
 function withKanso(scheme: 'dark' | 'light', theme: KuiTheme): KuiTheme {
   const fallback: Readonly<Partial<Record<string, string>>> =
     scheme === 'dark' ? dark : light
@@ -1159,6 +1172,21 @@ function withKanso(scheme: 'dark' | 'light', theme: KuiTheme): KuiTheme {
         `--kui-color-${kanso}`,
         at(`--kui-color-${kanso}`),
       ]),
+    ),
+    ...Object.fromEntries(
+      Object.entries(statusFrom).flatMap(([kanso, from]) => {
+        const property = `--kui-color-${from}`
+        if (stated[property] !== undefined) return []
+        return [
+          [
+            `--kui-color-${kanso}`,
+            statusShade(at(property), [
+              role(kansoFromRole.paper),
+              role(kansoFromRole['kanso-surface']),
+            ]),
+          ],
+        ]
+      }),
     ),
     '--kui-color-spotlight-tonal': tonalFill(
       role(kansoAsRole.spotlight),
