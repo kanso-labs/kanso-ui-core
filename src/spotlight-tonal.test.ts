@@ -9,7 +9,9 @@ import { dark, light } from './tokens/defaults.ts'
 // The tonal action inside the spotlight card draws its label, on-spotlight, on
 // the tonal fill laid over the spotlight, and its hover and pressed layers in
 // that same label colour, as Kanso's state-layer rule says. The label clears
-// WCAG 2's 4.5:1 in all three states, in every scheme. These are the ratios
+// WCAG 2's 4.5:1 in all three states, in every scheme, and a fill worked out
+// by tonalFill keeps it at 4.55:1 or more when pressed, a margin for a browser
+// that rounds a channel a step the other way. These are the ratios
 // worked out apart from this code, from WCAG 2's luminance, each layer painted
 // over the one below it first and rounded to 8 bits a channel, as a browser
 // composites it: the colour on screen, not a floating-point blend.
@@ -38,8 +40,8 @@ const SCHEMES = [
   [
     'the violet sample in light',
     demoProductThemes.violet.productTheme.light,
-    '#7952a9',
-    [5.845, 4.905, 4.512],
+    '#7951a9',
+    [5.894, 4.947, 4.55],
   ],
   [
     'the violet sample in dark',
@@ -50,8 +52,8 @@ const SCHEMES = [
   [
     'Editorial',
     filled('light', demoThemes.editorial.theme),
-    '#a34a2e',
-    [5.702, 4.885, 4.507],
+    '#a2492c',
+    [5.784, 4.955, 4.569],
   ],
   [
     'Graphite',
@@ -74,8 +76,8 @@ const SCHEMES = [
   [
     'Nordic',
     filled('light', demoThemes.nordic.theme),
-    '#3f60af',
-    [5.832, 4.94, 4.502],
+    '#3f5fae',
+    [5.906, 4.95, 4.556],
   ],
   [
     'Poster',
@@ -156,7 +158,7 @@ describe('the composite, at 8 bits a channel', () => {
   })
 
   it('works out a fill whose pressed label clears 4.5:1 as drawn', () => {
-    expect(tonalFill('#6b3fa0', '#ffffff', 0.12)).toBe('#7952a9')
+    expect(tonalFill('#6b3fa0', '#ffffff', 0.12)).toBe('#7951a9')
   })
 })
 
@@ -166,8 +168,8 @@ describe('tonalFill', () => {
     expect(tonalFill('#000000', '#ffffff', 0.12)).toBe('#292929')
   })
 
-  it('mixes in less where 16% would leave the pressed label below 4.5:1', () => {
-    expect(tonalFill('#9f4325', '#fefbfa', 0.12)).toBe('#a34a2e')
+  it('mixes in less where 16% would leave the pressed label below 4.55:1', () => {
+    expect(tonalFill('#9f4325', '#fefbfa', 0.12)).toBe('#a2492c')
   })
 
   it('reads a translucent label as it is drawn on the spotlight', () => {

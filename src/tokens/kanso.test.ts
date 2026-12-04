@@ -171,16 +171,16 @@ describe.each([
 // the violet sample's ratios worked out by hand, apart from this code, from
 // WCAG 2's luminance, each translucent layer painted over its ground first
 // and rounded to 8 bits a channel, as the screen draws it. Its tonal fill is
-// the one defineProductTheme works out, #7952a9.
+// the one defineProductTheme works out, #7951a9.
 describe('the ratios of the violet sample, worked out by hand', () => {
   it.each([
     ['light', 'on-accent', 'accent', 7.38],
-    ['light', 'on-spotlight', 'spotlight-tonal over spotlight', 5.845],
+    ['light', 'on-spotlight', 'spotlight-tonal over spotlight', 5.894],
     [
       'light',
       'on-spotlight',
       'on-spotlight at pressed over spotlight-tonal over spotlight',
-      4.512,
+      4.55,
     ],
     ['light', 'on-spotlight-muted', 'spotlight', 5.393],
     ['light', 'spotlight-line', 'spotlight', 3.77],
