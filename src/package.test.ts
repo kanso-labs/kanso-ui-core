@@ -42,6 +42,13 @@ describe('package.json', () => {
     expect(manifest.exports['./tokens.json']).toBe('./dist/tokens.json')
   })
 
+  // The glyph paths are Material Design icons, under the Apache License 2.0,
+  // which asks that everyone who receives them gets a copy of it. npm adds
+  // LICENSE.md and README.md to the tarball on its own, but no other file.
+  it('publishes the third-party notices beside the build', () => {
+    expect(manifest.files).toEqual(['dist', 'THIRD_PARTY_NOTICES.md'])
+  })
+
   // Both libraries take this package as a devDependency and bundle what they
   // read from it, so an app installing either of them installs nothing of this
   // package's. A dependency here would reach neither app, and a peer would ask

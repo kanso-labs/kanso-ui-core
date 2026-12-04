@@ -10,7 +10,8 @@
   ],
   "license": "MIT",
   "files": [
-    "dist"
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "publishConfig": {
     "access": "public"

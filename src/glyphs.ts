@@ -4,6 +4,11 @@
 // Material Symbols path on its 24-unit grid, and neither library writes one of
 // its own.
 //
+// The paths are Google's, from the filled 24px set of the Material Design icons
+// (https://github.com/google/material-design-icons), used under the Apache
+// License, Version 2.0. THIRD_PARTY_NOTICES.md, published with the package,
+// carries the attribution and the licence's full text.
+//
 // Only the data is published. Each library draws the paths its own way, an
 // inline SVG on the web and react-native-svg on native, and decides there
 // whether a glyph mirrors in a right-to-left layout, since that is how a glyph
@@ -63,6 +68,13 @@ const closePath =
 const errorPath =
   'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'
 
+/**
+ * A lowercase i in a filled circle, for a message that informs rather than
+ * warns; see `checkCirclePath`.
+ */
+const infoPath =
+  'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z'
+
 /** A keyboard, which switches a picker to typed entry. */
 const keyboardPath =
   'M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 12H4V7h16v10zm-9-9h2v2h-2zm0 3h2v2h-2zM8 8h2v2H8zm0 3h2v2H8zm-3 0h2v2H5zm0-3h2v2H5zm3 6h8v2H8zm6-3h2v2h-2zm0-3h2v2h-2zm3 3h2v2h-2zm0-3h2v2h-2z'
@@ -84,6 +96,13 @@ const plusPath = 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z'
 const searchPath =
   'M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'
 
+/**
+ * An exclamation mark in a filled triangle, for a message that warns. Its
+ * outline is its own, so it differs from `errorPath` by its shape as well as by
+ * its colour.
+ */
+const warningPath = 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z'
+
 export {
   arrowBackPath,
   arrowDownwardPath,
@@ -98,9 +117,11 @@ export {
   closePath,
   errorPath,
   gridSize,
+  infoPath,
   keyboardPath,
   minusPath,
   personPath,
   plusPath,
   searchPath,
+  warningPath,
 }
