@@ -322,15 +322,19 @@ states, through the remap above, by `withKanso` in `src/themes.ts`; caution,
 which has no role, takes the default of the scheme's own scheme, shaded on the
 scheme's own paper where it misses, and the spotlight's tonal fill is worked out
 from the scheme's spotlight, as above. `src/themes.test.ts` holds each scheme to
-that, to every pair Kanso's usage notes name and to properties `tokens.css`
-declares, and pins the seven labels.
+that, to every pair Kanso's usage notes name, to the Material Design pairs the
+components draw, and to properties `tokens.css` declares, and pins the seven
+labels. A scheme's own colours are held as well as those it inherits: Graphite's
+and Marquee's `primary-container` and Poster's `primary` and `secondary` were
+each moved the least that brings the pair to 4.55:1, for the same margin
+`tonalFill` aims for.
 
 **Every scheme states every spacing step, each larger than the last.** Each
 restates the whole scale at its own sizes, so a step it left out, such as the
 steps between steps, `xs-plus` and `lg-plus`, would sit at its default inside a
 scale whose steps either side had moved. The same test holds them to that.
 
-Contrast is checked here for the pairs Kanso's usage notes name, and where the
+Contrast is checked here for the pairs `src/contrast.ts` holds, and where the
 schemes are drawn for the rest: each library's Storybook runs its a11y check
 over every scheme's page, and a scheme changed here has to clear WCAG AA in
 both.

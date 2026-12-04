@@ -82,8 +82,8 @@ const SCHEMES = [
   [
     'Poster',
     filled('light', demoThemes.poster.theme),
-    '#c0284e',
-    [5.59, 4.967, 4.652],
+    '#af284a',
+    [6.335, 5.536, 5.128],
   ],
   [
     'Terminal',
