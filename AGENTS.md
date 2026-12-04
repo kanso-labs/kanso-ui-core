@@ -183,8 +183,9 @@ build stops if one is not a colour of both schemes.
 **A palette below Kanso's contrast targets is refused.** `defineProductTheme`
 holds the resolved maps to every pair in `src/contrast.ts`, the same pairs the
 base is tested against (below), and throws a `ProductThemeError` listing each
-pair that misses its target; a palette missing a role, naming one that is not a
-role, or holding a value it cannot read throws a `TypeError`.
+pair that misses its target, a `spotlightTonal` whose label misses 4.5:1 under
+the hover or pressed layer among them; a palette missing a role, naming one that
+is not a role, or holding a value it cannot read throws a `TypeError`.
 
 Both libraries are to take the result as `ThemeScope`'s `productTheme` prop, in
 their own pull requests. A product theme names no scheme: react-native-kanso-ui

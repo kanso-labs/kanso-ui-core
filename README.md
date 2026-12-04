@@ -41,11 +41,14 @@ const productTheme = defineProductTheme({
 Every colour that reads a product role follows it, `primary` and `focus-ring`
 among them. `defineProductTheme` holds the colours to Kanso's contrast targets,
 WCAG 2's 4.5:1 for text and 3:1 for the rest, in both schemes, and throws a
-`ProductThemeError` naming each pair that misses one. The theme it returns holds
-`light` and `dark`, every property at its value in that scheme, and `changes`,
-every colour that follows a product role, those it leaves at the default
-included, so a scope setting them replaces any product around it. Both
-libraries' `ThemeScope` is to take it as `productTheme`.
+`ProductThemeError` naming each pair that misses one. That includes a
+`spotlightTonal` whose `onSpotlight` label misses 4.5:1 under the hover or
+pressed layer: leave `spotlightTonal` out to have one worked out, or pick one
+that holds 4.5:1 under the pressed layer. The theme it returns holds `light` and
+`dark`, every property at its value in that scheme, and `changes`, every colour
+that follows a product role, those it leaves at the default included, so a scope
+setting them replaces any product around it. Both libraries' `ThemeScope` is to
+take it as `productTheme`.
 
 ## Development
 
