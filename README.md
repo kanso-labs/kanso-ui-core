@@ -68,7 +68,10 @@ mise exec node@"$(awk '/^nodejs/{print $2}' .tool-versions)" -- npm install
 
 ## License
 
-[MIT](LICENSE.md)
+[MIT](LICENSE.md). The glyph paths are Google's Material Design icons, under the
+Apache License, Version 2.0; [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+carries their attribution and the licence's text, and is published with the
+package.
 
 [build-shield]:
   https://img.shields.io/github/actions/workflow/status/kanso-labs/kanso-ui-core/build.yaml?branch=main&label=Build

@@ -294,7 +294,8 @@ the package ships.
 **`./glyphs` publishes the path data of the glyphs both libraries draw inside
 their own controls**: a checkbox's check and dash, a stepper's plus and minus, a
 search field's magnifier and cross, the chevrons, arrows, calendar and clock the
-pickers and menus show. Each is a `<name>Path` constant holding an SVG path's
+pickers and menus show, and the filled check, error, warning and info marks a
+status message leads with. Each is a `<name>Path` constant holding an SVG path's
 `d` on the 24-unit grid `gridSize` names, as Material Symbols draws it. Nothing
 here draws one: the web library renders an inline SVG and the native one
 react-native-svg, and each decides there whether a glyph mirrors in a

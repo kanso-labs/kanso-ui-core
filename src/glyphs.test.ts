@@ -22,11 +22,13 @@ describe('the glyphs subpath', () => {
       'closePath',
       'errorPath',
       'gridSize',
+      'infoPath',
       'keyboardPath',
       'minusPath',
       'personPath',
       'plusPath',
       'searchPath',
+      'warningPath',
     ])
   })
 
