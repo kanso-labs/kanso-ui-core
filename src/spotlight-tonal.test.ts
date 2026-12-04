@@ -11,7 +11,8 @@ import { dark, light } from './tokens/defaults.ts'
 // that same label colour, as Kanso's state-layer rule says. The label clears
 // WCAG 2's 4.5:1 in all three states, in every scheme. These are the ratios
 // worked out apart from this code, from WCAG 2's luminance, each layer painted
-// over the one below it first.
+// over the one below it first and rounded to 8 bits a channel, as a browser
+// composites it: the colour on screen, not a floating-point blend.
 
 const REST = 'spotlight-tonal over spotlight'
 const HOVER = `on-spotlight at hover over ${REST}`
@@ -32,61 +33,61 @@ function ratiosOf(theme: KuiTheme): number[] {
 // Every scheme with a spotlight: the base, the violet sample and the seven
 // demo schemes, each with its fill and its ratios at rest, hover and pressed.
 const SCHEMES = [
-  ['the light base', light, 'rgba(255, 255, 255, 0.16)', [10.59, 8.317, 7.371]],
-  ['the dark base', dark, 'rgba(255, 255, 255, 0.14)', [9.049, 7.196, 6.429]],
+  ['the light base', light, 'rgba(255, 255, 255, 0.16)', [10.531, 8.321, 7.34]],
+  ['the dark base', dark, 'rgba(255, 255, 255, 0.14)', [9.003, 7.114, 6.386]],
   [
     'the violet sample in light',
     demoProductThemes.violet.productTheme.light,
-    '#7a52a9',
-    [5.821, 4.901, 4.503],
+    '#7952a9',
+    [5.845, 4.905, 4.512],
   ],
   [
     'the violet sample in dark',
     demoProductThemes.violet.productTheme.dark,
     '#705299',
-    [6.258, 5.209, 4.76],
+    [6.258, 5.211, 4.755],
   ],
   [
     'Editorial',
     filled('light', demoThemes.editorial.theme),
-    '#a34a2d',
-    [5.705, 4.873, 4.501],
+    '#a34a2e',
+    [5.702, 4.885, 4.507],
   ],
   [
     'Graphite',
     filled('dark', demoThemes.graphite.theme),
     '#8488e0',
-    [5.615, 4.939, 4.624],
+    [5.616, 4.922, 4.64],
   ],
   [
     'Marquee',
     filled('dark', demoThemes.marquee.theme),
     '#c68a0b',
-    [5.857, 5.158, 4.83],
+    [5.858, 5.164, 4.809],
   ],
   [
     'Neon',
     filled('dark', demoThemes.neon.theme),
     '#dd82c1',
-    [5.627, 4.996, 4.699],
+    [5.627, 5.008, 4.7],
   ],
   [
     'Nordic',
     filled('light', demoThemes.nordic.theme),
-    '#4060af',
-    [5.821, 4.903, 4.505],
+    '#3f60af',
+    [5.832, 4.94, 4.502],
   ],
   [
     'Poster',
     filled('light', demoThemes.poster.theme),
     '#c0284e',
-    [5.59, 4.969, 4.658],
+    [5.59, 4.967, 4.652],
   ],
   [
     'Terminal',
     filled('dark', demoThemes.terminal.theme),
     '#5bbf6e',
-    [6.328, 5.59, 5.243],
+    [6.328, 5.586, 5.238],
   ],
 ] as const
 
@@ -114,13 +115,13 @@ describe('the default fill, over a spotlight it was not drawn for', () => {
     [
       'Editorial',
       filled('light', demoThemes.editorial.theme),
-      [4.42, 3.85, 3.595],
+      [4.43, 3.875, 3.611],
     ],
-    ['Nordic', filled('light', demoThemes.nordic.theme), [4.561, 3.935, 3.661]],
+    ['Nordic', filled('light', demoThemes.nordic.theme), [4.556, 3.932, 3.638]],
     [
       'the violet sample in light',
       demoProductThemes.violet.productTheme.light,
-      [5.034, 4.299, 3.978],
+      [5.018, 4.283, 3.974],
     ],
   ] as const)('leaves the label below 4.5:1 in %s', (_, theme, ratios) => {
     const measured = ratiosOf({
@@ -135,6 +136,30 @@ describe('the default fill, over a spotlight it was not drawn for', () => {
   })
 })
 
+// A browser composites each layer into 8 bits a channel, so the label is held
+// to the colour drawn rather than a floating-point blend. #7a52a9, the violet
+// sample's fill when the layers were blended in floating point, keeps the
+// pressed label at 4.5025:1 there, but on screen the pressed layer is
+// #8a67b3 and the label 4.495:1.
+describe('the composite, at 8 bits a channel', () => {
+  const violet = demoProductThemes.violet.productTheme.light
+
+  it('reads the pressed label on a fill a floating-point blend passes as below 4.5:1', () => {
+    const ratio = ratioOf(
+      { ...violet, '--kui-color-spotlight-tonal': '#7a52a9' },
+      'on-spotlight',
+      PRESSED,
+    )
+
+    expect(ratio).toBeCloseTo(4.495, 3)
+    expect(ratio).toBeLessThan(4.5)
+  })
+
+  it('works out a fill whose pressed label clears 4.5:1 as drawn', () => {
+    expect(tonalFill('#6b3fa0', '#ffffff', 0.12)).toBe('#7952a9')
+  })
+})
+
 describe('tonalFill', () => {
   it("mixes in Kanso's 16% of the label where that clears", () => {
     // 16% of white over black: 0.16 × 255 = 40.8, so 41.
@@ -142,7 +167,7 @@ describe('tonalFill', () => {
   })
 
   it('mixes in less where 16% would leave the pressed label below 4.5:1', () => {
-    expect(tonalFill('#9f4325', '#fefbfa', 0.12)).toBe('#a34a2d')
+    expect(tonalFill('#9f4325', '#fefbfa', 0.12)).toBe('#a34a2e')
   })
 
   it('reads a translucent label as it is drawn on the spotlight', () => {

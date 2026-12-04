@@ -1,7 +1,7 @@
 // Kanso's contrast targets and the pairs they hold, for the base's tests and
 // for defineProductTheme, which holds a product's colours to the same pairs
 // the base clears. WCAG 2's ratio, with a translucent colour painted over its
-// ground first. Also the spotlight's tonal fill a scheme leaves unset, which
+// ground first, at 8 bits a channel as the screen draws it. Also the spotlight's tonal fill a scheme leaves unset, which
 // is worked out from the same ratio.
 
 /** WCAG 2's bar for text and the glyphs that carry meaning. */
@@ -156,14 +156,17 @@ function luminance([red, green, blue]: Rgba): number {
 }
 
 /**
- * A colour painted over an opaque ground, as the eye sees it, at `opacity`
- * of its own alpha: a state layer is its colour at the layer's strength.
+ * A colour painted over an opaque ground, as the screen draws it, at
+ * `opacity` of its own alpha: a state layer is its colour at the layer's
+ * strength. A browser composites each layer into 8 bits a channel, so each
+ * channel is rounded, and a stack of layers is rounded at every step: a ratio
+ * worked out in floating point can clear 4.5:1 while the colour drawn misses.
  */
 function over(color: string, ground: Rgba, opacity = 1): Rgba {
   const [red, green, blue, colorAlpha] = parseColor(color)
   const alpha = colorAlpha * opacity
   const mix = (top: number, bottom: number) =>
-    top * alpha + bottom * (1 - alpha)
+    Math.round(top * alpha + bottom * (1 - alpha))
   return [mix(red, ground[0]), mix(green, ground[1]), mix(blue, ground[2]), 1]
 }
 

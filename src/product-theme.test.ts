@@ -138,7 +138,7 @@ describe('defineProductTheme', () => {
         tonalFill(spotlight, onSpotlight, 0.12),
       )
     }
-    expect(theme.light['--kui-color-spotlight-tonal']).toBe('#7a52a9')
+    expect(theme.light['--kui-color-spotlight-tonal']).toBe('#7952a9')
     expect(theme.dark['--kui-color-spotlight-tonal']).toBe('#705299')
   })
 
