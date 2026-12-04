@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.7.0](https://github.com/kanso-labs/kanso-ui-core/compare/v0.6.2...v0.7.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* `defineProductTheme` now throws `ProductThemeError` for a palette whose `spotlightTonal` leaves `onSpotlight` below 4.5:1 under the hover or pressed layer, a palette it accepted before. Leave `spotlightTonal` out to have it worked out from `spotlight` and `onSpotlight`, or pick one that holds 4.5:1 under the pressed layer.
+
+### Features
+
+* **glyphs:** add the warning and info paths ([#173](https://github.com/kanso-labs/kanso-ui-core/issues/173)) ([bb985dd](https://github.com/kanso-labs/kanso-ui-core/commit/bb985dd57d1f0127da91fe507978816cb6544973))
+* work out the spotlight's tonal fill so its label keeps 4.5:1 when pressed ([#167](https://github.com/kanso-labs/kanso-ui-core/issues/167)) ([5e34b48](https://github.com/kanso-labs/kanso-ui-core/commit/5e34b48c5611cbe42ec63f6cf1012c7267818553))
+
+
+### Bug Fixes
+
+* hold every scheme's status colours at 4.5:1 on its own paper ([#170](https://github.com/kanso-labs/kanso-ui-core/issues/170)) ([decee0e](https://github.com/kanso-labs/kanso-ui-core/commit/decee0e6a7a149e3d729aa1ba5ac4bda634384ef))
+* hold the derived spotlight-tonal at 4.5:1 as the screen draws it, at 8 bits a channel ([#169](https://github.com/kanso-labs/kanso-ui-core/issues/169)) ([3983be8](https://github.com/kanso-labs/kanso-ui-core/commit/3983be87e632d84a687988eb9b14a91459e36ec7))
+* **themes:** hold primary and secondary at 4.5:1 on their containers in Graphite, Marquee and Poster ([#172](https://github.com/kanso-labs/kanso-ui-core/issues/172)) ([c23a0f4](https://github.com/kanso-labs/kanso-ui-core/commit/c23a0f417c7463c70486fcb18f4703a9fbb132e3))
+
 ## [0.6.2](https://github.com/kanso-labs/kanso-ui-core/compare/v0.6.1...v0.6.2) (2026-12-03)
 
 
