@@ -179,6 +179,22 @@ describe('defineProductTheme', () => {
     ])
   })
 
+  it("rejects an accent-on-ink that clears 4.5:1 on ink but not under a snackbar action's pressed layer", () => {
+    // #7a4bb0 is 5.14:1 on dark ink at rest and 4.38:1 under the 12% layer.
+    const error = thrown(() =>
+      defineProductTheme(withColors('dark', { accentOnInk: '#7a4bb0' })),
+    )
+    if (!(error instanceof ProductThemeError)) throw error
+
+    expect(
+      error.failures.map(({ foreground, ground, scheme }) => [
+        scheme,
+        foreground,
+        ground,
+      ]),
+    ).toEqual([['dark', 'accent-on-ink', 'accent-on-ink at pressed over ink']])
+  })
+
   it('moves the accent and every role that reads it', () => {
     for (const scheme of SCHEMES) {
       const { accent } = palette[scheme]

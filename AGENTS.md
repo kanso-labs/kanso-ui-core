@@ -164,6 +164,19 @@ layer, as a browser paints it: `over` rounds what it returns, so `tonalFill`'s
 search and every pair judge the colour drawn. Blended in floating point, the
 violet sample's pressed label read 4.5025:1 on a fill that draws it at 4.495:1.
 
+**A snackbar's action keeps its label at 4.5:1 when pressed.** It draws
+`accent-on-ink` on `ink`, and its hover, focus and pressed layers in
+`accent-on-ink` at Kanso's 8%, 10% and 12%, so `src/contrast.ts` holds
+`accent-on-ink at pressed over ink` as well as `accent-on-ink` on `ink` at rest:
+the pressed layer is the heaviest, so the label clears hover and focus where it
+clears it. `accent-on-ink` is never worked out: the base's, each demo scheme's
+and each product's is the colour it states, and the pair holds it.
+`src/accent-on-ink.test.ts` pins the ratios for every scheme. Neon's and
+Terminal's cleared 4.5:1 at rest and missed it when pressed, at 4.36:1 and
+4.21:1, Terminal's under hover and focus too; each was darkened the least,
+toward black in thousandths so the hue stays, that brings the pressed label to
+4.55:1, as `tonalFill` aims: #aa0389 to #a40384 and #04702b to #046928.
+
 **Status text sits on paper or kanso-surface.** Kanso draws `positive`,
 `caution`, `negative` and `critical` as text on `paper` and `kanso-surface`
 alone, and each `on-…-soft` on its `-soft` fill; on `surface-sunken` or
@@ -212,8 +225,9 @@ build stops if one is not a colour of both schemes.
 holds the resolved maps to every pair in `src/contrast.ts`, the same pairs the
 base is tested against (below), and throws a `ProductThemeError` listing each
 pair that misses its target, a `spotlightTonal` whose label misses 4.5:1 under
-the hover or pressed layer among them; a palette missing a role, naming one that
-is not a role, or holding a value it cannot read throws a `TypeError`.
+the hover or pressed layer and an `accentOnInk` that misses it on `ink` under
+the pressed layer among them; a palette missing a role, naming one that is not a
+role, or holding a value it cannot read throws a `TypeError`.
 
 Both libraries are to take the result as `ThemeScope`'s `productTheme` prop, in
 their own pull requests. A product theme names no scheme: react-native-kanso-ui
@@ -328,7 +342,8 @@ components draw, and to properties `tokens.css` declares, and pins the seven
 labels. A scheme's own colours are held as well as those it inherits: Graphite's
 and Marquee's `primary-container` and Poster's `primary` and `secondary` were
 each moved the least that brings the pair to 4.55:1, for the same margin
-`tonalFill` aims for.
+`tonalFill` aims for, and Neon's and Terminal's `inverse-primary`, which their
+`accent-on-ink` reads, the least that brings it there on `ink` when pressed.
 
 **Every scheme states every spacing step, each larger than the last.** Each
 restates the whole scale at its own sizes, so a step it left out, such as the

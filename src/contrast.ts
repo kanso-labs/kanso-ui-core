@@ -26,10 +26,13 @@ type SchemeColors = Readonly<Partial<Record<string, string>>>
 // translucent `a` painted on `b`, and `a at hover` is `a` painted at the
 // strength of Kanso's hover state layer, `--kui-state-layer-opacity-kanso-hover`.
 // A control's hover and pressed layers are its content colour, so the tonal
-// action's label is held under both as well as at rest. Status text, in
-// positive, caution, negative or critical, sits on paper or kanso-surface
-// only, as Kanso's notes say: on surface-sunken or container a component uses
-// the -soft pair or ink, so the status colours are held on those two grounds.
+// action's label is held under both as well as at rest, and accent-on-ink, a
+// snackbar's action on ink, under the pressed layer: the heaviest of a
+// control's layers, so the lighter hover and focus layers clear where it does.
+// Status text, in positive, caution, negative or critical, sits on paper or
+// kanso-surface only, as Kanso's notes say: on surface-sunken or container a
+// component uses the -soft pair or ink, so the status colours are held on
+// those two grounds.
 const GROUNDS = ['paper', 'kanso-surface', 'surface-sunken', 'container']
 const kansoPairs: readonly ContrastPair[] = [
   ...GROUNDS.flatMap((ground) => [
@@ -42,6 +45,7 @@ const kansoPairs: readonly ContrastPair[] = [
   ['on-accent', 'accent', TEXT],
   ['on-accent-soft', 'accent-soft', TEXT],
   ['accent-on-ink', 'ink', TEXT],
+  ['accent-on-ink', 'accent-on-ink at pressed over ink', TEXT],
   ['on-spotlight', 'spotlight', TEXT],
   ['on-spotlight-muted', 'spotlight', TEXT],
   ['on-spotlight', 'spotlight-tonal over spotlight', TEXT],
