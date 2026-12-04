@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { kansoPairs, ratioOf } from './contrast.ts'
+import { kansoPairs, ratioOf, rolePairs } from './contrast.ts'
 import { demoProductThemes, demoThemes } from './themes.ts'
 import { dark, light } from './tokens/defaults.ts'
 
@@ -107,6 +107,29 @@ describe('the sample product colours', () => {
   })
 })
 
+// Pairs Graphite, Marquee and Poster draw in colours they set themselves, at
+// the least change of one colour of the pair, mixed away from the other, that
+// reaches 4.55:1 at 8 bits a channel: Graphite's and Marquee's
+// primary-container deepened, Poster's primary and secondary darkened.
+describe.each([
+  ['graphite', 'primary', 'primary-container', 4.562],
+  ['marquee', 'primary', 'primary-container', 4.565],
+  ['poster', 'primary', 'primary-container', 4.568],
+  ['poster', 'secondary', 'secondary-container', 4.551],
+] as const)('%s', (scheme, text, fill, ratio) => {
+  it(`draws ${text} on ${fill} at ${ratio}:1`, () => {
+    const colors: Readonly<Partial<Record<string, string>>> =
+      demoThemes[scheme].theme
+
+    expect(
+      contrast(
+        colors[`--kui-color-${text}`] ?? '',
+        colors[`--kui-color-${fill}`] ?? '',
+      ),
+    ).toBeCloseTo(ratio, 3)
+  })
+})
+
 describe.each(Object.entries(demoThemes))('the %s scheme', (_, { theme }) => {
   // A colour or a shadow a scheme leaves out falls back to the library's
   // default in the scheme around it, so the page would draw it in its light
@@ -146,6 +169,25 @@ describe.each(Object.entries(demoThemes))('the %s scheme', (_, { theme }) => {
     expect(kansoPairs.length).toBeGreaterThan(0)
     expect(
       kansoPairs
+        .map(([foreground, ground, target]) => ({
+          foreground,
+          ground,
+          ratio: ratioOf(colors, foreground, ground),
+          target,
+        }))
+        .filter(({ ratio, target }) => ratio < target),
+    ).toEqual([])
+  })
+
+  // The Material Design pairs today's components draw, the ones the base and
+  // a product are held to as well: primary on primary-container and secondary
+  // on secondary-container among them, in colours the scheme sets itself.
+  it('clears every Material Design pair the components draw', () => {
+    const colors = { ...light, ...theme }
+
+    expect(rolePairs.length).toBeGreaterThan(0)
+    expect(
+      rolePairs
         .map(([foreground, ground, target]) => ({
           foreground,
           ground,
