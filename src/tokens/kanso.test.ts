@@ -10,7 +10,12 @@ import {
   ratioOf,
   rolePairs,
 } from '../contrast.ts'
-import { kansoAsRole, kansoFromDefault, kansoFromRole } from '../kanso-roles.ts'
+import {
+  kansoAsRole,
+  kansoDerived,
+  kansoFromDefault,
+  kansoFromRole,
+} from '../kanso-roles.ts'
 import { demoProductThemes } from '../themes.ts'
 import { dark, light } from './defaults.ts'
 import source from './design.tokens.json' with { type: 'json' }
@@ -164,11 +169,18 @@ describe.each([
 // defineProductTheme refuses a palette with these same pairs and ratioOf, so a
 // product theme cannot be the proof that ratioOf measures right. These are
 // the violet sample's ratios worked out by hand, apart from this code, from
-// WCAG 2's luminance, translucent white painted over its ground first.
+// WCAG 2's luminance, translucent white painted over its ground first. Its
+// tonal fill is the one defineProductTheme works out, #7a52a9.
 describe('the ratios of the violet sample, worked out by hand', () => {
   it.each([
     ['light', 'on-accent', 'accent', 7.38],
-    ['light', 'on-spotlight', 'spotlight-tonal over spotlight', 5.03],
+    ['light', 'on-spotlight', 'spotlight-tonal over spotlight', 5.821],
+    [
+      'light',
+      'on-spotlight',
+      'on-spotlight at pressed over spotlight-tonal over spotlight',
+      4.503,
+    ],
     ['light', 'on-spotlight-muted', 'spotlight', 5.38],
     ['light', 'spotlight-line', 'spotlight', 3.77],
     ['dark', 'accent', 'paper', 9.92],
@@ -203,6 +215,7 @@ describe('the roles the demo schemes read Kanso off', () => {
       ...Object.keys(kansoFromRole),
       ...Object.keys(kansoAsRole),
       ...kansoFromDefault,
+      ...kansoDerived,
     ]
 
     expect(covered.toSorted()).toEqual(

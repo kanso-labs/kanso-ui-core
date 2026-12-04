@@ -1,6 +1,12 @@
 import type { KuiTheme, ProductRole } from './tokens/defaults.ts'
 
-import { isColor, kansoPairs, ratioOf, rolePairs } from './contrast.ts'
+import {
+  isColor,
+  kansoPairs,
+  ratioOf,
+  rolePairs,
+  tonalFill,
+} from './contrast.ts'
 import {
   dark,
   light,
@@ -14,12 +20,18 @@ import {
 // drawn on it, in light and in dark. The palette stays in the product's own
 // package as data; defineProductTheme turns it into the maps both libraries'
 // `ThemeScope` is to take, and refuses one that misses Kanso's contrast targets.
+// The spotlight's tonal fill may be left out: it is then worked out from the
+// spotlight and its content colour, as the demo schemes' is.
 
 /** A pair a product's colours draw below its target. */
 type ContrastFailure = {
   /** The colour drawn, by its name without `--kui-color-`, such as `on-accent`. */
   readonly foreground: string
-  /** The colour the foreground is drawn on, `a over b` for a translucent `a` painted on `b`. */
+  /**
+   * The colour the foreground is drawn on: `a over b` for a translucent `a`
+   * painted on `b`, and `a at pressed` for `a` at the strength of Kanso's
+   * pressed state layer, as a control's hover and pressed states are drawn.
+   */
   readonly ground: string
   /** The ratio it is drawn at. */
   readonly ratio: number
@@ -29,8 +41,18 @@ type ContrastFailure = {
   readonly target: number
 }
 
-/** One scheme's product colours: a `#rrggbb` or `rgba()` value for every role. */
-type ProductColors = { readonly [Role in ProductRole]: string }
+/** The product role a palette may leave for defineProductTheme to work out. */
+type OptionalRole = 'spotlightTonal'
+
+/**
+ * One scheme's product colours: a `#rrggbb` or `rgba()` value for every role.
+ * `spotlightTonal` may be left out, and is then as much of `onSpotlight` mixed
+ * into `spotlight`, up to Kanso's 16%, as keeps `onSpotlight` at 4.5:1 on it
+ * under the pressed state layer.
+ */
+type ProductColors = {
+  readonly [Role in Exclude<ProductRole, OptionalRole>]: string
+} & { readonly [Role in OptionalRole]?: string }
 
 /** A product's colours in each scheme: what a product keeps as data. */
 type ProductPalette = {
@@ -92,6 +114,10 @@ const SCHEMES: readonly Scheme[] = ['light', 'dark']
  * the other Material Design roles that alias the accent included, and
  * everything else keeps its default.
  *
+ * A palette that leaves out `spotlightTonal` has it worked out: as much of
+ * `onSpotlight` mixed into `spotlight`, up to Kanso's 16%, as keeps
+ * `onSpotlight` at 4.5:1 on it under the pressed state layer.
+ *
  * The colours are held to Kanso's contrast targets, WCAG 2's 4.5:1 for text
  * and 3:1 for the rest, in both schemes, over the same pairs the base clears:
  * those Kanso's usage notes name and those both libraries draw. A palette
@@ -123,6 +149,7 @@ function defineProductTheme(palette: ProductPalette): ProductTheme {
       )
     }
     for (const role of productRoles) {
+      if (role === 'spotlightTonal' && colors.get(role) === undefined) continue
       if (!isColor(colors.get(role))) {
         throw new TypeError(
           `${scheme}.${role} takes a #rrggbb or rgba() colour, not ${String(colors.get(role))}`,
@@ -130,12 +157,26 @@ function defineProductTheme(palette: ProductPalette): ProductTheme {
       }
     }
   }
+  const filled = (scheme: Scheme): Required<ProductColors> => {
+    const colors = palette[scheme]
+    return {
+      ...colors,
+      spotlightTonal:
+        colors.spotlightTonal ??
+        tonalFill(
+          colors.spotlight,
+          colors.onSpotlight,
+          Number(DEFAULTS[scheme]['--kui-state-layer-opacity-kanso-pressed']),
+        ),
+    }
+  }
+  const resolved = { dark: filled('dark'), light: filled('light') }
   const followed = (scheme: Scheme): Required<KuiTheme> => ({
     ...DEFAULTS[scheme],
     ...Object.fromEntries(
       Object.entries(productFollowers[scheme]).map(([property, from]) => [
         property,
-        palette[from[0]][from[1]],
+        resolved[from[0]][from[1]],
       ]),
     ),
   })

@@ -204,7 +204,7 @@
     "kui-color-spotlight": "The spotlight card: the one thing that needs the person now. One per screen, never a decoration. The base is a deep neutral in both schemes, ink in light and container in dark, so its content stays white.",
     "kui-color-spotlight-button": "The main action inside the spotlight card: a paper pill.",
     "kui-color-spotlight-line": "The border of an outlined button inside the spotlight card: 3.8:1 on spotlight.",
-    "kui-color-spotlight-tonal": "Secondary buttons inside the spotlight card; their label is on-spotlight (10.6:1 in light, 9.0:1 in dark on the base spotlight).",
+    "kui-color-spotlight-tonal": "Secondary buttons inside the spotlight card; their label is on-spotlight, and their hover and pressed layers are on-spotlight at 8% and 12%. On the base spotlight the label is 10.6:1 at rest and 7.4:1 pressed in light, 9.0:1 and 6.4:1 in dark. A theme that sets a spotlight without its own tonal fill gets on-spotlight mixed into the spotlight, up to 16%, as far as keeps the pressed label at 4.5:1.",
     "kui-color-surface": "The default canvas: page backgrounds, outlined cards, app bars at rest. Paint a design's root with it. Kanso: `kui-color-paper`.",
     "kui-color-surface-bright": "The brightest surface, for content that comes forward. Defined for themes; no component draws it. Kanso: `kui-color-kanso-surface`.",
     "kui-color-surface-container": "The default container: the navigation bar, a scrolled app bar, toolbars, overlays. Kanso: `kui-color-kanso-surface`.",

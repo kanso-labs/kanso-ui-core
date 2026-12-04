@@ -141,12 +141,29 @@ spotlight stays deep in dark mode on purpose**: it is `ink` in light and
 schemes, as Kanso draws it; `on-spotlight-button` is #1a1a1a in both, ink on the
 paper pill.
 
+**The tonal fill keeps its label at 4.5:1 when pressed.** The spotlight card's
+tonal action draws `on-spotlight` on `spotlight-tonal` over `spotlight`, and its
+hover and pressed layers in `on-spotlight` at Kanso's state-layer strengths, 8%
+and 12%. The base sets its own fill, translucent white, which clears all three.
+A demo scheme or a product palette that sets a spotlight without a fill of its
+own has one worked out by `tonalFill` in `src/contrast.ts`: as much of
+`on-spotlight` mixed into `spotlight`, up to Kanso's 16%, as keeps
+`on-spotlight` at 4.5:1 under the pressed layer, written as an opaque `#rrggbb`.
+The base's translucent white, laid over a scheme's own spotlight, left
+Editorial's label at 4.42:1 at rest. `src/contrast.ts` holds the label to 4.5:1
+at rest, under hover and when pressed, a ground such as
+`on-spotlight at pressed over spotlight-tonal over spotlight` painting each
+layer over the one below it, and `src/spotlight-tonal.test.ts` pins the ratios
+for every scheme.
+
 **A product brings its own colour through `defineProductTheme`**, and keeps it
 in its own package: nothing of any product's lives here, since Kanso and Kanso
 UI are open for anyone to build on. A product's palette is plain data, a
 `ProductPalette`: the twelve product roles, `productRoles`, in light and in
-dark, each a `#rrggbb` or `rgba()` value. `defineProductTheme(palette)`, from
-the main entry, turns it into a `ProductTheme`:
+dark, each a `#rrggbb` or `rgba()` value. `spotlightTonal` may be left out, and
+is then worked out from `spotlight` and `onSpotlight`, as above.
+`defineProductTheme(palette)`, from the main entry, turns it into a
+`ProductTheme`:
 
 - `light` and `dark`, every property in each scheme with the product's colours
   in, written as the defaults of that scheme spread under the product's values;
@@ -273,7 +290,8 @@ dark default depending on the reader's device. No other group differs between
 the schemes, so a partial map over the others reads the same everywhere. Kanso's
 own colours and shadows are read off the Material Design roles each scheme
 states, through the remap above, by `withKanso` in `src/themes.ts`; caution,
-which has no role, takes the default of the scheme's own scheme.
+which has no role, takes the default of the scheme's own scheme, and the
+spotlight's tonal fill is worked out from the scheme's spotlight, as above.
 `src/themes.test.ts` holds each scheme to that and to properties `tokens.css`
 declares, and pins the seven labels.
 
