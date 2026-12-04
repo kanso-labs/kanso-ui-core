@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.8.0](https://github.com/kanso-labs/kanso-ui-core/compare/v0.7.0...v0.8.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* **product-theme:** `defineProductTheme` now throws `ProductThemeError` for a palette whose `accentOnInk` falls below 4.5:1 on `ink` under the 12% pressed layer, a palette it accepted before. Pick an `accentOnInk` that holds 4.5:1 on `ink` under the pressed layer. Neon's and Terminal's `accent-on-ink` are now `#a40384` and `#046928`.
+
+### Bug Fixes
+
+* **product-theme:** hold accent-on-ink at 4.5:1 on ink under the pressed state layer ([#175](https://github.com/kanso-labs/kanso-ui-core/issues/175)) ([5b621db](https://github.com/kanso-labs/kanso-ui-core/commit/5b621db33833e363d1ddddb63a6ba9ae6e7a9cf4))
+
 ## [0.7.0](https://github.com/kanso-labs/kanso-ui-core/compare/v0.6.2...v0.7.0) (2026-12-04)
 
 
