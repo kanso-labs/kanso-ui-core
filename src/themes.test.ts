@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { kansoPairs, ratioOf } from './contrast.ts'
 import { demoProductThemes, demoThemes } from './themes.ts'
 import { dark, light } from './tokens/defaults.ts'
 
@@ -133,6 +134,26 @@ describe.each(Object.entries(demoThemes))('the %s scheme', (_, { theme }) => {
     expect(contrast(foreground ?? '', background ?? '')).toBeGreaterThanOrEqual(
       AA,
     )
+  })
+
+  // Every pair Kanso's usage notes name, the ones defineProductTheme holds a
+  // product to: each status colour as text on paper and kanso-surface among
+  // them. The state layers' strengths are the same in both schemes, and the
+  // scheme states every colour, so the light defaults fill in only those.
+  it("clears every pair Kanso's usage notes name", () => {
+    const colors = { ...light, ...theme }
+
+    expect(kansoPairs.length).toBeGreaterThan(0)
+    expect(
+      kansoPairs
+        .map(([foreground, ground, target]) => ({
+          foreground,
+          ground,
+          ratio: ratioOf(colors, foreground, ground),
+          target,
+        }))
+        .filter(({ ratio, target }) => ratio < target),
+    ).toEqual([])
   })
 
   it('draws its inverse error at AA on its inverse surface', () => {

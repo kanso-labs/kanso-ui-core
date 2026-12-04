@@ -164,6 +164,26 @@ layer, as a browser paints it: `over` rounds what it returns, so `tonalFill`'s
 search and every pair judge the colour drawn. Blended in floating point, the
 violet sample's pressed label read 4.5025:1 on a fill that draws it at 4.495:1.
 
+**Status text sits on paper or kanso-surface.** Kanso draws `positive`,
+`caution`, `negative` and `critical` as text on `paper` and `kanso-surface`
+alone, and each `on-…-soft` on its `-soft` fill; on `surface-sunken` or
+`container` a component uses the `-soft` pair or `ink` instead. The base's light
+`caution`, #b25b00, is 4.20:1 on `surface-sunken` and 3.94:1 on `container`, so
+a review holds a component to that rule. The pairs in `src/contrast.ts` hold the
+status colours on those two grounds, for the base, for a product and for every
+demo scheme. **A status colour a demo scheme inherits is shaded on its own
+paper.** A scheme states `positive` and `negative` through the roles of the same
+name and `critical` through `error`, and keeps what it states; caution has no
+role, so every scheme takes the default's. `withKanso` in `src/themes.ts` passes
+an inherited status colour through `statusShade` in `src/contrast.ts`: the
+colour itself where it clears 4.55:1 as text on the scheme's `paper` and
+`kanso-surface`, and otherwise the least shade of it that does, mixed toward
+black on a light ground and toward white on a dark one in thousandths, so the
+hue stays, at 8 bits a channel. It aims above 4.5:1 for the same reason
+`tonalFill` does. The base's caution was 4.08:1 on Nordic's paper and 4.09:1 on
+Poster's; Editorial, Nordic and Poster now draw it as #af5900, #a15200 and
+#a05200. `src/status.test.ts` pins every scheme's status ratios.
+
 **A product brings its own colour through `defineProductTheme`**, and keeps it
 in its own package: nothing of any product's lives here, since Kanso and Kanso
 UI are open for anyone to build on. A product's palette is plain data, a
@@ -299,9 +319,10 @@ dark default depending on the reader's device. No other group differs between
 the schemes, so a partial map over the others reads the same everywhere. Kanso's
 own colours and shadows are read off the Material Design roles each scheme
 states, through the remap above, by `withKanso` in `src/themes.ts`; caution,
-which has no role, takes the default of the scheme's own scheme, and the
-spotlight's tonal fill is worked out from the scheme's spotlight, as above.
-`src/themes.test.ts` holds each scheme to that and to properties `tokens.css`
+which has no role, takes the default of the scheme's own scheme, shaded on the
+scheme's own paper where it misses, and the spotlight's tonal fill is worked out
+from the scheme's spotlight, as above. `src/themes.test.ts` holds each scheme to
+that, to every pair Kanso's usage notes name and to properties `tokens.css`
 declares, and pins the seven labels.
 
 **Every scheme states every spacing step, each larger than the last.** Each
@@ -309,9 +330,10 @@ restates the whole scale at its own sizes, so a step it left out, such as the
 steps between steps, `xs-plus` and `lg-plus`, would sit at its default inside a
 scale whose steps either side had moved. The same test holds them to that.
 
-Contrast is checked where the schemes are drawn: each library's Storybook runs
-its a11y check over every scheme's page, and a scheme changed here has to clear
-WCAG AA in both.
+Contrast is checked here for the pairs Kanso's usage notes name, and where the
+schemes are drawn for the rest: each library's Storybook runs its a11y check
+over every scheme's page, and a scheme changed here has to clear WCAG AA in
+both.
 
 ## Commands
 

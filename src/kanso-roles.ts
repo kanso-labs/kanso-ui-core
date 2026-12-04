@@ -7,7 +7,8 @@
 // draws them as it draws its primary. The spotlight's tonal fill is worked out
 // from the spotlight and its content colour, by tonalFill in src/contrast.ts,
 // so that its label clears 4.5:1 under the pressed state layer. Caution has
-// neither, and takes the default of the scheme a scheme is drawn in.
+// neither, and takes the default of the scheme a scheme is drawn in, shaded
+// where it misses as text on the scheme's own paper or kanso-surface.
 
 /** Kanso colour → the Material Design role the base aliases to it. */
 const kansoFromRole = {
@@ -53,7 +54,25 @@ const kansoFromDefault = [
   'on-caution-soft',
 ] as const
 
+/**
+ * Kanso's status colours → the property a scheme states each as. One a scheme
+ * leaves out is the default's, shaded by statusShade in src/contrast.ts until
+ * it clears 4.55:1 as text on the scheme's paper and kanso-surface.
+ */
+const statusFrom = {
+  caution: 'caution',
+  critical: 'error',
+  negative: 'negative',
+  positive: 'positive',
+} as const
+
 /** Kanso colours worked out from the others a scheme draws. */
 const kansoDerived = ['spotlight-tonal'] as const
 
-export { kansoAsRole, kansoDerived, kansoFromDefault, kansoFromRole }
+export {
+  kansoAsRole,
+  kansoDerived,
+  kansoFromDefault,
+  kansoFromRole,
+  statusFrom,
+}
