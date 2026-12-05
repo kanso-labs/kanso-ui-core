@@ -136,10 +136,10 @@ const rolePairs: readonly ContrastPair[] = [
 
 /** WCAG 2's contrast ratio between two opaque colours, 1 to 21. */
 function contrast(first: Rgba, second: Rgba): number {
-  const [lighter = 0, darker = 0] = [
-    luminance(first),
-    luminance(second),
-  ].toSorted((a, b) => b - a)
+  // sort() on a fresh literal rather than toSorted(), which Hermes lacks.
+  const [lighter = 0, darker = 0] = [luminance(first), luminance(second)].sort(
+    (a, b) => b - a,
+  )
   return (lighter + 0.05) / (darker + 0.05)
 }
 
@@ -224,7 +224,9 @@ function ratioOf(
     return value
   }
   const colorOf = (name: string): string => valueOf(`--kui-color-${name}`)
-  const layers = ground.split(' over ').toReversed()
+  // reverse() on split()'s fresh array: tsconfig.lib.json leaves ES2023's
+  // array methods out, toReversed() among them, since Hermes lacks toSorted().
+  const layers = ground.split(' over ').reverse()
   const [bottom = ground, ...above] = layers
   const grounded = above.reduce(
     (under, layer) => {

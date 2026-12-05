@@ -9,6 +9,22 @@
   "options": {
     "typeAware": true
   },
+  "overrides": [
+    {
+      "files": ["src/**/*.ts"],
+      "rules": {
+        "unicorn/no-array-reverse": "off",
+        "unicorn/no-array-sort": "off"
+      }
+    },
+    {
+      "files": ["src/**/*.test.ts"],
+      "rules": {
+        "unicorn/no-array-reverse": "error",
+        "unicorn/no-array-sort": "error"
+      }
+    }
+  ],
   "rules": {
     "import/no-named-as-default-member": "off",
 

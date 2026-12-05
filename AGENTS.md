@@ -364,7 +364,7 @@ both.
 | Lint     | `npm run lint`          | oxlint, then ESLint, then oxfmt formatting check                    |
 | Build    | `npm run build`         | Type-checks (`tsc -b`) then builds ESM into `dist/`                 |
 | Format   | `npm run format`        | oxfmt; `npm run format:check` is the check `lint` already runs      |
-| Verify   | `npm run package:check` | publint, then attw; reads `dist/`, so build first                   |
+| Verify   | `npm run package:check` | The Hermes check, publint, then attw; reads `dist/`, so build first |
 | Tokens   | `npm run tokens:build`  | Writes the stylesheet and the defaults; build, lint and test run it |
 
 **Install with the Node version in `.tool-versions`.** CI resolves it from that
@@ -582,3 +582,12 @@ the project's workflows move Status from there.
 
 **`npm run lint` does not type-check.** It passes on code that `tsc -b` rejects,
 so run `npm run build` before pushing as well.
+
+**Hermes has no `Array.prototype.toSorted`**, so an app on React Native that
+reaches a call to it throws "undefined is not a function", as 0.8.0 did. Copy
+first, `[...xs].sort(…)` and `xs.slice().reverse()`, rather than use any of
+ES2023's change-array-by-copy methods: `tsconfig.lib.json` leaves ES2023's
+library out so `tsc -b` rejects them, `npm run hermes:check` scans `dist/` for
+them, and `src/hermes.test.ts` runs the package with them removed. oxlint's
+`unicorn/no-array-sort` and `unicorn/no-array-reverse`, which ask for those
+methods, are off for the package's source in `.oxlintrc.json`.
