@@ -10,6 +10,9 @@
     "typeAware": true
   },
   "overrides": [
+    // Both rules ask for toSorted() and toReversed() in place of sort() and
+    // reverse(), and Hermes has no toSorted: the package copies the array
+    // first instead. The tests run on Node, so they keep both rules.
     {
       "files": ["src/**/*.ts"],
       "rules": {

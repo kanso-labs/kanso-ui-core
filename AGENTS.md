@@ -587,7 +587,8 @@ so run `npm run build` before pushing as well.
 reaches a call to it throws "undefined is not a function", as 0.8.0 did. Copy
 first, `[...xs].sort(…)` and `xs.slice().reverse()`, rather than use any of
 ES2023's change-array-by-copy methods: `tsconfig.lib.json` leaves ES2023's
-library out so `tsc -b` rejects them, `npm run hermes:check` scans `dist/` for
-them, and `src/hermes.test.ts` runs the package with them removed. oxlint's
-`unicorn/no-array-sort` and `unicorn/no-array-reverse`, which ask for those
-methods, are off for the package's source in `.oxlintrc.json`.
+library out so `tsc -b` rejects them, `npm run hermes:check` parses `dist/` for
+them, `src/check-hermes.test.ts` holds that scan to files it must flag and files
+it must pass, and `src/hermes.test.ts` runs the package with them removed.
+oxlint's `unicorn/no-array-sort` and `unicorn/no-array-reverse`, which ask for
+those methods, are off for the package's source in `.oxlintrc.json`.
