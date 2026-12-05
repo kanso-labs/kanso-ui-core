@@ -48,9 +48,11 @@ jobs:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         run: npm run build
 
-      # publint reads package.json and the packed file list, so it catches an
-      # exports target pointing at a file the tarball does not carry. attw
-      # resolves the declarations the way a consumer's TypeScript does.
+      # The Hermes check scans dist/ for the array methods Hermes lacks, which
+      # crash an app on React Native when called. publint reads package.json
+      # and the packed file list, so it catches an exports target pointing at a
+      # file the tarball does not carry. attw resolves the declarations the way
+      # a consumer's TypeScript does.
       #
       # A step of this job rather than a job of its own: a required check is
       # matched by its exact job name, and a new job would be a name nothing
