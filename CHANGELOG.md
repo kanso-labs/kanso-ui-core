@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/kanso-labs/kanso-ui-core/compare/v0.8.0...v0.8.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **contrast:** stop calling toSorted, which Hermes lacks ([#178](https://github.com/kanso-labs/kanso-ui-core/issues/178)) ([d95f948](https://github.com/kanso-labs/kanso-ui-core/commit/d95f9484c0edab1caffe1f393e8fb3466b144c5e))
+
 ## [0.8.0](https://github.com/kanso-labs/kanso-ui-core/compare/v0.7.0...v0.8.0) (2026-12-04)
 
 
