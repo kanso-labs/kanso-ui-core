@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/kanso-labs/kanso-ui-core/compare/v0.8.1...v0.9.0) (2026-12-07)
+
+
+### Features
+
+* **tokens:** add the ring role ([#185](https://github.com/kanso-labs/kanso-ui-core/issues/185)) ([d9ffcc7](https://github.com/kanso-labs/kanso-ui-core/commit/d9ffcc7283f31f880788f22be126f275f907787c))
+
 ## [0.8.1](https://github.com/kanso-labs/kanso-ui-core/compare/v0.8.0...v0.8.1) (2026-12-05)
 
 
