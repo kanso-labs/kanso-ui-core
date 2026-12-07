@@ -93,6 +93,30 @@ describe('the demo schemes', () => {
       'Terminal',
     ])
   })
+
+  // A dialog or a sheet lays the scrim over the page, which an opaque scrim
+  // hides. Each scheme takes Kanso's, translucent black, at the strength
+  // Kanso gives the scheme it is drawn in: 40% in light and 60% in dark.
+  it("draw Kanso's translucent scrim for the scheme each is drawn in", () => {
+    expect(
+      Object.fromEntries(
+        Object.entries(demoThemes).map(([name, { theme }]) => [
+          name,
+          theme['--kui-color-scrim'],
+        ]),
+      ),
+    ).toEqual({
+      editorial: light['--kui-color-scrim'],
+      graphite: dark['--kui-color-scrim'],
+      marquee: dark['--kui-color-scrim'],
+      neon: dark['--kui-color-scrim'],
+      nordic: light['--kui-color-scrim'],
+      poster: light['--kui-color-scrim'],
+      terminal: dark['--kui-color-scrim'],
+    })
+    expect(light['--kui-color-scrim']).toBe('rgba(0, 0, 0, 0.4)')
+    expect(dark['--kui-color-scrim']).toBe('rgba(0, 0, 0, 0.6)')
+  })
 })
 
 // The sample product colour is named for its colour, never after a product.

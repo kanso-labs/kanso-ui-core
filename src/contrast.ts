@@ -78,6 +78,9 @@ const kansoPairs: readonly ContrastPair[] = [
   ['outline', 'paper', NON_TEXT],
   ['outline', 'kanso-surface', NON_TEXT],
   ['focus-ring', 'paper', NON_TEXT],
+  // A badge's mark is ink, ringed in the ground it sits on so it stands apart
+  // from the icon it overlaps: the mark has to be seen against its ring.
+  ['ink', 'ring', NON_TEXT],
 ]
 
 // The Material Design pairs today's components draw, read off kanso-ui's and

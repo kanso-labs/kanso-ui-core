@@ -665,8 +665,9 @@ ${bounds}
 
 /**
  * The roles a product brings its own colour for, in light and in dark: the
- * accent and the spotlight, each with what is drawn on it. The base fills them
- * from the neutrals, since Kanso's brand is ink and paper.
+ * accent and the spotlight, each with what is drawn on it, and the ring round
+ * a badge's mark. The base fills them from the neutrals, since Kanso's brand
+ * is ink and paper: the ring is paper.
  */
 const productRoles = [
 ${PRODUCT_ROLES.map((role) => `  '${role}',`).join('\n')}
@@ -717,6 +718,8 @@ async function prettify(filename, source) {
 
 // The roles a product brings its own colour for. Each is a colour of
 // semantic.light and semantic.dark, which the base fills from the neutrals.
+// `ring` is the one exception: it is paper, the ground a badge's mark sits on,
+// and a product may move it but need not.
 const PRODUCT_ROLES = [
   'accent',
   'onAccent',
@@ -730,6 +733,7 @@ const PRODUCT_ROLES = [
   'onSpotlightButton',
   'spotlightTonal',
   'spotlightLine',
+  'ring',
 ]
 
 // Every colour that follows a product role, per scheme, as [property, scheme,

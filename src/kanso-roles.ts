@@ -4,11 +4,13 @@
 // backwards. src/tokens/kanso.test.ts holds this to that table.
 //
 // The spotlight family and the focus ring have no role of their own; a scheme
-// draws them as it draws its primary. The spotlight's tonal fill is worked out
-// from the spotlight and its content colour, by tonalFill in src/contrast.ts,
-// so that its label clears 4.5:1 under the pressed state layer. Caution has
-// neither, and takes the default of the scheme a scheme is drawn in, shaded
-// where it misses as text on the scheme's own paper or kanso-surface.
+// draws them as it draws its primary. A badge's ring has none either, and is
+// the scheme's paper, its background, as the base's ring is paper. The
+// spotlight's tonal fill is worked out from the spotlight and its content
+// colour, by tonalFill in src/contrast.ts, so that its label clears 4.5:1
+// under the pressed state layer. Caution has neither, and takes the default
+// of the scheme a scheme is drawn in, shaded where it misses as text on the
+// scheme's own paper or kanso-surface.
 
 /** Kanso colour → the Material Design role the base aliases to it. */
 const kansoFromRole = {
@@ -41,6 +43,7 @@ const kansoAsRole = {
   'on-spotlight': 'on-primary',
   'on-spotlight-button': 'primary',
   'on-spotlight-muted': 'on-primary',
+  ring: 'background',
   spotlight: 'primary',
   'spotlight-button': 'on-primary',
   'spotlight-line': 'on-primary',

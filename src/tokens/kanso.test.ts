@@ -62,6 +62,9 @@ const KANSO = [
   'on-critical-soft',
   'focus-ring',
   'scrim',
+  // Kanso's `--k-ring`, the ground its avatar stack rings each avatar in,
+  // `paper` unless a ground sets it: a badge's mark wears the same ring.
+  'ring',
 ]
 
 // The Material Design role each colour components read today takes, as the

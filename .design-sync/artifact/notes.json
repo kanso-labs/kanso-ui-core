@@ -195,6 +195,7 @@
     "kui-color-primary-container": "Prominent tonal fills quieter than primary: a primary FAB, a selected switch handle, a selected table row, the drop zone while a file is over it. Kanso: `kui-color-accent-soft`.",
     "kui-color-primary-fixed": "A primary container that keeps one tone in both themes. Defined for themes; no component draws it. Kanso: `kui-color-accent-soft`.",
     "kui-color-primary-fixed-dim": "A deeper fixed primary fill, the same in both themes. Defined for themes; no component draws it. Kanso: `kui-color-accent-soft`.",
+    "kui-color-ring": "The 2px ring round a badge's mark, so an ink mark stands apart from the icon it overlaps: the ground the mark sits on. Paper by default; a container that hosts a mark sets it to its own fill (a navigation bar, a card, a selected row in accent-soft, the spotlight card). Ink on it holds 3:1 at least: 16.7:1 on paper in light and 15.9:1 in dark.",
     "kui-color-scrim": "Behind a dialog or a modal sheet. The value carries its own opacity.",
     "kui-color-secondary": "Less prominent accents than primary: secondary FABs, icon buttons and the navigation's selected icon. Kanso: `kui-color-ink`.",
     "kui-color-secondary-container": "Tonal buttons, the navigation active indicator, a selected chip or segmented button, the progress track. Kanso: `kui-color-container`.",

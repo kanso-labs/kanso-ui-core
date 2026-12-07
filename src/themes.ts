@@ -30,10 +30,12 @@ import { dark, light } from './tokens/defaults.ts'
 // holds them to that. Kanso's own colours and shadows are read off the
 // Material Design roles each scheme states, by withKanso below, and the
 // spotlight's tonal fill is worked out from the spotlight and its content
-// colour unless a scheme states its own. A status colour a scheme leaves to
-// the default is shaded until it clears as text on the scheme's own paper and
-// kanso-surface. src/themes.test.ts holds every scheme to the pairs Kanso's
-// usage notes name.
+// colour unless a scheme states its own. The scrim is Kanso's for the scheme
+// a scheme is drawn in, translucent, so the page stays in view behind a
+// dialog or a sheet, and a badge's ring is the scheme's paper. A status
+// colour a scheme leaves to the default is shaded until it clears as text on
+// the scheme's own paper and kanso-surface. src/themes.test.ts holds every
+// scheme to the pairs Kanso's usage notes name.
 //
 // Every pair a component renders clears WCAG AA, 4.5:1 for text and 3:1 for
 // the outline rule, the bar the libraries' own tokens hold to. That is checked
@@ -91,7 +93,6 @@ const editorial: DemoTheme = {
     '--kui-color-primary-container': '#fed3c6',
     '--kui-color-primary-fixed': '#fed3c6',
     '--kui-color-primary-fixed-dim': '#fea387',
-    '--kui-color-scrim': '#000000',
     '--kui-color-secondary': '#6c5f2e',
     '--kui-color-secondary-container': '#ecdeaa',
     '--kui-color-secondary-fixed': '#ecdeaa',
@@ -234,7 +235,6 @@ const graphite: DemoTheme = {
     '--kui-color-primary-container': '#2f2f8f',
     '--kui-color-primary-fixed': '#e4e3ff',
     '--kui-color-primary-fixed-dim': '#c3c1ff',
-    '--kui-color-scrim': '#000000',
     '--kui-color-secondary': '#b3b9e6',
     '--kui-color-secondary-container': '#3b3f63',
     '--kui-color-secondary-fixed': '#e3e6fd',
@@ -426,7 +426,6 @@ const marquee: DemoTheme = {
     '--kui-color-primary-container': '#573c00',
     '--kui-color-primary-fixed': '#ffdda0',
     '--kui-color-primary-fixed-dim': '#f0b63f',
-    '--kui-color-scrim': '#000000',
     '--kui-color-secondary': '#d8c5a4',
     '--kui-color-secondary-container': '#4d4132',
     '--kui-color-secondary-fixed': '#f0e2c8',
@@ -589,7 +588,6 @@ const neon: DemoTheme = {
     '--kui-color-primary-container': '#86016b',
     '--kui-color-primary-fixed': '#ffcded',
     '--kui-color-primary-fixed-dim': '#fe94dd',
-    '--kui-color-scrim': '#000000',
     '--kui-color-secondary': '#c3affe',
     '--kui-color-secondary-container': '#572e9d',
     '--kui-color-secondary-fixed': '#e0d8ff',
@@ -733,7 +731,6 @@ const nordic: DemoTheme = {
     '--kui-color-primary-container': '#cfdeff',
     '--kui-color-primary-fixed': '#cfdeff',
     '--kui-color-primary-fixed-dim': '#9ebdff',
-    '--kui-color-scrim': '#000000',
     '--kui-color-secondary': '#03666a',
     '--kui-color-secondary-container': '#92f1f6',
     '--kui-color-secondary-fixed': '#92f1f6',
@@ -871,7 +868,6 @@ const poster: DemoTheme = {
     '--kui-color-primary-container': '#feaaa9',
     '--kui-color-primary-fixed': '#fed2d0',
     '--kui-color-primary-fixed-dim': '#ff9f9f',
-    '--kui-color-scrim': '#000000',
     '--kui-color-secondary': '#2549ad',
     '--kui-color-secondary-container': '#a8c4fe',
     '--kui-color-secondary-fixed': '#cfdeff',
@@ -1038,7 +1034,6 @@ const terminal: DemoTheme = {
     '--kui-color-primary-container': '#035e23',
     '--kui-color-primary-fixed': '#87fc9c',
     '--kui-color-primary-fixed-dim': '#65db7c',
-    '--kui-color-scrim': '#000000',
     '--kui-color-secondary': '#57d4d4',
     '--kui-color-secondary-container': '#055959',
     '--kui-color-secondary-fixed': '#7bf5f5',
@@ -1188,6 +1183,9 @@ function withKanso(scheme: 'dark' | 'light', theme: KuiTheme): KuiTheme {
         ]
       }),
     ),
+    // Kanso's scrim for the scheme's own scheme, translucent black, so the
+    // page stays in view behind a dialog or a sheet.
+    '--kui-color-scrim': at('--kui-color-scrim'),
     '--kui-color-spotlight-tonal': tonalFill(
       role(kansoAsRole.spotlight),
       role(kansoAsRole['on-spotlight']),
