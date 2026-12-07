@@ -2,7 +2,7 @@
   "$description": "kanso-ui design tokens. Conforms to the Design Tokens Community Group format (https://design-tokens.github.io/community-group/format/): $type/$value, group-level type inheritance, {path} alias references. Color roles, type scale, shape scale, elevation, and state-layer opacities are the Kanso design language's, carried onto the Material Design roles components read today. Generated into StyleX via scripts/build-tokens.mjs (npm run tokens:build) — see src/tokens/*.stylex.ts. $extensions at the bottom carries the non-token half of the system — how to consume these tokens, and how UI copy should read — so that a reader who has only this file still has the whole contract.",
   "semantic": {
     "$type": "color",
-    "$description": "System tier: the colours, one value per scheme. Kanso's own tokens (paper, ink, the product roles, the spotlight, the status colours and their soft fills) hold the values, converted from the Kanso design system's tokens.json; Kanso's `surface` is `kansoSurface`, since Material Design's `surface` role holds that name. The Material Design roles components read today are aliases of the Kanso token each takes, in the same scheme, apart from `inverseError`, the other scheme's `critical`, and `shadow`, the black every Kanso shadow is drawn in. The product roles (accent, onAccent, accentSoft, onAccentSoft, accentOnInk and the spotlight's eight) default to ink, as the brand has no colour of its own; a product brings its own for them through defineProductTheme, in its own package, and every colour aliasing one follows it.",
+    "$description": "System tier: the colours, one value per scheme. Kanso's own tokens (paper, ink, the product roles, the spotlight, the status colours and their soft fills) hold the values, converted from the Kanso design system's tokens.json; Kanso's `surface` is `kansoSurface`, since Material Design's `surface` role holds that name. The Material Design roles components read today are aliases of the Kanso token each takes, in the same scheme, apart from `inverseError`, the other scheme's `critical`, and `shadow`, the black every Kanso shadow is drawn in. The product roles (accent, onAccent, accentSoft, onAccentSoft, accentOnInk and the spotlight's eight) default to ink, as the brand has no colour of its own; a product brings its own for them through defineProductTheme, in its own package, and every colour aliasing one follows it. `ring` is the colour of the ring round a badge's mark, the ground the mark sits on, so it stands apart from the icon it overlaps: `paper` by default, set by a container that hosts a mark to its own fill, and a role a product may also set.",
     "light": {
       "accent": {
         "$value": "{semantic.light.ink}"
@@ -201,6 +201,9 @@
       },
       "primaryFixedDim": {
         "$value": "{semantic.light.accentSoft}"
+      },
+      "ring": {
+        "$value": "{semantic.light.paper}"
       },
       "scrim": {
         "$value": "rgba(0, 0, 0, 0.4)"
@@ -476,6 +479,9 @@
       },
       "primaryFixedDim": {
         "$value": "{semantic.dark.accentSoft}"
+      },
+      "ring": {
+        "$value": "{semantic.dark.paper}"
       },
       "scrim": {
         "$value": "rgba(0, 0, 0, 0.6)"

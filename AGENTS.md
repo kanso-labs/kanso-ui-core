@@ -197,12 +197,23 @@ hue stays, at 8 bits a channel. It aims above 4.5:1 for the same reason
 Poster's; Editorial, Nordic and Poster now draw it as #af5900, #a15200 and
 #a05200. `src/status.test.ts` pins every scheme's status ratios.
 
+**A badge's ring is a role of its own, `ring`, and defaults to `paper`.** A
+badge's mark is `ink`, with a 2px ring round it in the ground it sits on, as
+Kanso's avatar stack rings each avatar in `--k-ring`, so the mark stands apart
+from the icon it overlaps. `--kui-color-ring` is that ground: `paper` in both
+schemes, an alias of it in the token file, and a container that hosts a mark,
+such as a navigation bar, a card, a selected row or the spotlight card, sets it
+to its own fill in the library that draws it. `src/contrast.ts` holds `ink` on
+`ring` at 3:1, for the base, for a product and for every demo scheme, and
+`src/ring.test.ts` pins the ratios. A demo scheme's ring is its own paper.
+
 **A product brings its own colour through `defineProductTheme`**, and keeps it
 in its own package: nothing of any product's lives here, since Kanso and Kanso
 UI are open for anyone to build on. A product's palette is plain data, a
-`ProductPalette`: the twelve product roles, `productRoles`, in light and in
+`ProductPalette`: the thirteen product roles, `productRoles`, in light and in
 dark, each a `#rrggbb` or `rgba()` value. `spotlightTonal` may be left out, and
-is then worked out from `spotlight` and `onSpotlight`, as above.
+is then worked out from `spotlight` and `onSpotlight`, as above. `ring` may be
+left out too, and is then `paper`, as the base's is.
 `defineProductTheme(palette)`, from the main entry, turns it into a
 `ProductTheme`:
 
@@ -211,7 +222,10 @@ is then worked out from `spotlight` and `onSpotlight`, as above.
 - `changes`, every colour that follows a product role, the same properties in
   both schemes, those the product leaves at the default included: a scope
   declaring only what one product moves keeps another product's value, set
-  around it, wherever the inner one matches the default;
+  around it, wherever the inner one matches the default. The ring is the one
+  exception: it is listed only for a palette that sets it, since a container
+  sets the ring for the marks inside it, and a product scope that names no ring
+  keeps the one set around it;
 - `palette`, a frozen copy of what it was built from.
 
 Every colour aliasing a product role, a Material Design role such as `primary`
@@ -336,14 +350,17 @@ own colours and shadows are read off the Material Design roles each scheme
 states, through the remap above, by `withKanso` in `src/themes.ts`; caution,
 which has no role, takes the default of the scheme's own scheme, shaded on the
 scheme's own paper where it misses, and the spotlight's tonal fill is worked out
-from the scheme's spotlight, as above. `src/themes.test.ts` holds each scheme to
-that, to every pair Kanso's usage notes name, to the Material Design pairs the
-components draw, and to properties `tokens.css` declares, and pins the seven
-labels. A scheme's own colours are held as well as those it inherits: Graphite's
-and Marquee's `primary-container` and Poster's `primary` and `secondary` were
-each moved the least that brings the pair to 4.55:1, for the same margin
-`tonalFill` aims for, and Neon's and Terminal's `inverse-primary`, which their
-`accent-on-ink` reads, the least that brings it there on `ink` when pressed.
+from the scheme's spotlight, as above. The scrim is Kanso's for the scheme's own
+scheme, translucent black at 40% in light and 60% in dark, so the page stays in
+view behind a dialog or a sheet, and a badge's ring is the scheme's paper.
+`src/themes.test.ts` holds each scheme to that, to every pair Kanso's usage
+notes name, to the Material Design pairs the components draw, and to properties
+`tokens.css` declares, and pins the seven labels. A scheme's own colours are
+held as well as those it inherits: Graphite's and Marquee's `primary-container`
+and Poster's `primary` and `secondary` were each moved the least that brings the
+pair to 4.55:1, for the same margin `tonalFill` aims for, and Neon's and
+Terminal's `inverse-primary`, which their `accent-on-ink` reads, the least that
+brings it there on `ink` when pressed.
 
 **Every scheme states every spacing step, each larger than the last.** Each
 restates the whole scale at its own sizes, so a step it left out, such as the

@@ -26,14 +26,14 @@ they read, so an app installs one of them rather than this.
 
 Kanso's brand is ink and paper, with no colour of its own, so the base draws the
 product roles in ink. A product brings one colour for them: it keeps its
-palette, the twelve product roles in light and in dark, as data in its own
+palette, the thirteen product roles in light and in dark, as data in its own
 package, and builds its theme once.
 
 ```ts
 import { defineProductTheme } from '@kanso-labs/kanso-ui-core'
 
 const productTheme = defineProductTheme({
-  dark: { accent: '#cdb0f5', onAccent: '#2a0d4a' /* …the other ten roles */ },
+  dark: { accent: '#cdb0f5', onAccent: '#2a0d4a' /* …the other roles */ },
   light: { accent: '#6b3fa0', onAccent: '#ffffff' /* … */ },
 })
 ```
@@ -44,11 +44,19 @@ WCAG 2's 4.5:1 for text and 3:1 for the rest, in both schemes, and throws a
 `ProductThemeError` naming each pair that misses one. That includes a
 `spotlightTonal` whose `onSpotlight` label misses 4.5:1 under the hover or
 pressed layer: leave `spotlightTonal` out to have one worked out, or pick one
-that holds 4.5:1 under the pressed layer. The theme it returns holds `light` and
-`dark`, every property at its value in that scheme, and `changes`, every colour
-that follows a product role, those it leaves at the default included, so a scope
-setting them replaces any product around it. Both libraries' `ThemeScope` is to
-take it as `productTheme`.
+that holds 4.5:1 under the pressed layer.
+
+`ring` is the colour of the 2px ring round a badge's mark, the ground the mark
+sits on, so an `ink` mark stands apart from the icon it overlaps. It defaults to
+`paper`, in both schemes, and a container that hosts a mark sets it to its own
+fill. A palette may leave it out, and then draws it in `paper` and leaves it out
+of `changes`, so a product scope keeps the ring a container sets around it. Set,
+it has to hold the mark, `ink`, at 3:1.
+
+The theme it returns holds `light` and `dark`, every property at its value in
+that scheme, and `changes`, every colour that follows a product role, those it
+leaves at the default included, so a scope setting them replaces any product
+around it. Both libraries' `ThemeScope` is to take it as `productTheme`.
 
 ## Development
 

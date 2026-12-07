@@ -14,6 +14,7 @@ import source from './tokens/design.tokens.json' with { type: 'json' }
 
 const { palette } = demoProductThemes.violet.productTheme
 const SCHEMES = ['light', 'dark'] as const
+const DEFAULTS = { dark, light }
 
 /** The base's own product roles in one scheme: ink and its neutrals. */
 function neutral(map: Required<KuiTheme>): ProductColors {
@@ -26,6 +27,7 @@ function neutral(map: Required<KuiTheme>): ProductColors {
     onSpotlight: map['--kui-color-on-spotlight'],
     onSpotlightButton: map['--kui-color-on-spotlight-button'],
     onSpotlightMuted: map['--kui-color-on-spotlight-muted'],
+    ring: map['--kui-color-ring'],
     spotlight: map['--kui-color-spotlight'],
     spotlightButton: map['--kui-color-spotlight-button'],
     spotlightLine: map['--kui-color-spotlight-line'],
@@ -62,7 +64,7 @@ function withColors(
 }
 
 describe('the product roles', () => {
-  it('are the accent and the spotlight, each with what is drawn on it', () => {
+  it("are the accent and the spotlight, each with what is drawn on it, and a badge's ring", () => {
     expect(productRoles).toEqual([
       'accent',
       'onAccent',
@@ -76,6 +78,7 @@ describe('the product roles', () => {
       'onSpotlightButton',
       'spotlightTonal',
       'spotlightLine',
+      'ring',
     ])
     for (const role of productRoles) {
       expect(source.semantic.light).toHaveProperty(role)
@@ -122,7 +125,10 @@ describe('defineProductTheme', () => {
         followers.filter(
           ([property, [from, role]]) =>
             valueOf(theme[scheme], property) !==
-            (palette[from][role] ?? theme[from]['--kui-color-spotlight-tonal']),
+            (palette[from][role] ??
+              (role === 'ring'
+                ? DEFAULTS[from]['--kui-color-paper']
+                : theme[from]['--kui-color-spotlight-tonal'])),
         ),
       ).toEqual([])
     }
@@ -210,9 +216,11 @@ describe('defineProductTheme', () => {
 
   it('lists as changes every colour that follows a product role, the same ones in both schemes', () => {
     const names = Object.keys(theme.changes.light)
+    // The sample sets no ring, which a container sets rather than a product.
     const followers = new Set(
       SCHEMES.flatMap((scheme) => Object.keys(productFollowers[scheme])),
     )
+    followers.delete('--kui-color-ring')
 
     expect(names.toSorted()).toEqual([...followers].toSorted())
     expect(Object.keys(theme.changes.dark)).toEqual(names)
@@ -245,6 +253,63 @@ describe('defineProductTheme', () => {
 
       expect(nested).toEqual(theme[scheme])
     }
+  })
+
+  it("draws a badge's ring in paper for a palette that leaves it out, and leaves it out of changes", () => {
+    expect(palette.light.ring).toBeUndefined()
+    expect(palette.dark.ring).toBeUndefined()
+    for (const scheme of SCHEMES) {
+      expect(theme[scheme]['--kui-color-ring']).toBe(
+        DEFAULTS[scheme]['--kui-color-paper'],
+      )
+      expect(theme.changes[scheme]).not.toHaveProperty('--kui-color-ring')
+    }
+  })
+
+  it('keeps the ring a container sets around a product scope that names none', () => {
+    const card = '#f2f2f2'
+
+    for (const scheme of SCHEMES) {
+      const inside = {
+        ...DEFAULTS[scheme],
+        '--kui-color-ring': card,
+        ...theme.changes[scheme],
+      }
+
+      expect(inside['--kui-color-ring']).toBe(card)
+    }
+  })
+
+  it('keeps a ring the palette sets, and lists it as a change in both schemes', () => {
+    const ringed = defineProductTheme(withColors('light', { ring: '#f3ecfb' }))
+
+    expect(ringed.light['--kui-color-ring']).toBe('#f3ecfb')
+    expect(ringed.dark['--kui-color-ring']).toBe(dark['--kui-color-paper'])
+    expect(ringed.changes.light['--kui-color-ring']).toBe('#f3ecfb')
+    expect(ringed.changes.dark['--kui-color-ring']).toBe(
+      dark['--kui-color-paper'],
+    )
+    // Nothing else moves with it.
+    expect({
+      ...ringed.light,
+      '--kui-color-ring': theme.light['--kui-color-ring'],
+    }).toEqual(theme.light)
+  })
+
+  it("rejects a ring a badge's ink mark cannot be seen against", () => {
+    const error = thrown(() =>
+      defineProductTheme(withColors('light', { ring: '#4a4a4a' })),
+    )
+    if (!(error instanceof ProductThemeError)) throw error
+
+    expect(
+      error.failures.map(({ foreground, ground, scheme, target }) => [
+        scheme,
+        foreground,
+        ground,
+        target,
+      ]),
+    ).toEqual([['light', 'ink', 'ring', 3]])
   })
 
   it('keeps a frozen copy of the palette it was built from', () => {
@@ -316,5 +381,8 @@ describe('defineProductTheme', () => {
     expect(() =>
       defineProductTheme(withColors('dark', { spotlightTonal: 'indigo' })),
     ).toThrow(/dark\.spotlightTonal takes a #rrggbb or rgba\(\) colour/u)
+    expect(() =>
+      defineProductTheme(withColors('light', { ring: 'white' })),
+    ).toThrow(/light\.ring takes a #rrggbb or rgba\(\) colour/u)
   })
 })

@@ -21,7 +21,12 @@ import {
 // package as data; defineProductTheme turns it into the maps both libraries'
 // `ThemeScope` is to take, and refuses one that misses Kanso's contrast targets.
 // The spotlight's tonal fill may be left out: it is then worked out from the
-// spotlight and its content colour, as the demo schemes' is.
+// spotlight and its content colour, as the demo schemes' is. So may the ring
+// round a badge's mark, which is then paper, as the base's is: the ring is the
+// ground a mark sits on, which a container that hosts one sets to its own
+// fill, so a theme that names none leaves that to the container. It is in
+// `changes` only for a palette that sets it, so a product scope inside a
+// container keeps the ring the container set.
 
 /** A pair a product's colours draw below its target. */
 type ContrastFailure = {
@@ -41,14 +46,15 @@ type ContrastFailure = {
   readonly target: number
 }
 
-/** The product role a palette may leave for defineProductTheme to work out. */
-type OptionalRole = 'spotlightTonal'
+/** The product roles a palette may leave for defineProductTheme to fill. */
+type OptionalRole = 'ring' | 'spotlightTonal'
 
 /**
  * One scheme's product colours: a `#rrggbb` or `rgba()` value for every role.
  * `spotlightTonal` may be left out, and is then as much of `onSpotlight` mixed
  * into `spotlight`, up to Kanso's 16%, as keeps `onSpotlight` at 4.5:1 on it
- * under the pressed state layer.
+ * under the pressed state layer. `ring`, the ring round a badge's mark, may be
+ * left out too, and is then `paper`.
  */
 type ProductColors = {
   readonly [Role in Exclude<ProductRole, OptionalRole>]: string
@@ -67,6 +73,8 @@ type ProductTheme = {
    * schemes, each at its value in that scheme. It lists a colour the product
    * leaves at its default too, so a scope declaring it replaces whatever
    * product is set around it rather than only the colours this one moves.
+   * The ring is listed only when the palette sets it, since a container, not
+   * a product, sets the ring for the marks inside it.
    */
   readonly changes: { readonly dark: KuiTheme; readonly light: KuiTheme }
   /** Every property at its value in the dark scheme, the product's colours in. */
@@ -107,6 +115,10 @@ function read(map: KuiTheme): Readonly<Partial<Record<string, string>>> {
   return map
 }
 const SCHEMES: readonly Scheme[] = ['light', 'dark']
+const OPTIONAL_ROLES: readonly string[] = [
+  'ring',
+  'spotlightTonal',
+] satisfies readonly OptionalRole[]
 
 /**
  * Builds a product's theme from its colours: every colour that follows a
@@ -116,7 +128,9 @@ const SCHEMES: readonly Scheme[] = ['light', 'dark']
  *
  * A palette that leaves out `spotlightTonal` has it worked out: as much of
  * `onSpotlight` mixed into `spotlight`, up to Kanso's 16%, as keeps
- * `onSpotlight` at 4.5:1 on it under the pressed state layer.
+ * `onSpotlight` at 4.5:1 on it under the pressed state layer. One that leaves
+ * out `ring` draws a badge's ring in `paper`, as the base does, and leaves it
+ * out of `changes`, so the ring a container sets around the scope stays.
  *
  * The colours are held to Kanso's contrast targets, WCAG 2's 4.5:1 for text
  * and 3:1 for the rest, in both schemes, over the same pairs the base clears:
@@ -149,7 +163,9 @@ function defineProductTheme(palette: ProductPalette): ProductTheme {
       )
     }
     for (const role of productRoles) {
-      if (role === 'spotlightTonal' && colors.get(role) === undefined) continue
+      if (OPTIONAL_ROLES.includes(role) && colors.get(role) === undefined) {
+        continue
+      }
       if (!isColor(colors.get(role))) {
         throw new TypeError(
           `${scheme}.${role} takes a #rrggbb or rgba() colour, not ${String(colors.get(role))}`,
@@ -161,6 +177,7 @@ function defineProductTheme(palette: ProductPalette): ProductTheme {
     const colors = palette[scheme]
     return {
       ...colors,
+      ring: colors.ring ?? DEFAULTS[scheme]['--kui-color-ring'],
       spotlightTonal:
         colors.spotlightTonal ??
         tonalFill(
@@ -193,8 +210,16 @@ function defineProductTheme(palette: ProductPalette): ProductTheme {
   // Every follower, not only those this palette moves: a product scope inside
   // another has to set each colour the outer one may have moved, or it keeps
   // the outer product's value wherever its own equals the default.
-  const following = Object.keys(maps.light).filter((property) =>
-    SCHEMES.some((scheme) => Object.hasOwn(productFollowers[scheme], property)),
+  // The ring is the exception: it is the ground a badge's mark sits on, which
+  // a container sets, so a palette that names no ring leaves it out and a
+  // scope declaring these keeps the ring set around it.
+  const setsRing = SCHEMES.some((scheme) => palette[scheme].ring !== undefined)
+  const following = Object.keys(maps.light).filter(
+    (property) =>
+      (setsRing || property !== '--kui-color-ring') &&
+      SCHEMES.some((scheme) =>
+        Object.hasOwn(productFollowers[scheme], property),
+      ),
   )
   const changesIn = (scheme: Scheme): KuiTheme =>
     Object.freeze(

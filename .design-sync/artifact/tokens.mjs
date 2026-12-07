@@ -35,7 +35,7 @@ const KANSO_ORDER = [
   'accent', 'onAccent', 'accentSoft', 'onAccentSoft', 'accentOnInk',
   'spotlight', 'onSpotlight', 'onSpotlightMuted', 'spotlightButton', 'onSpotlightButton', 'spotlightTonal', 'spotlightLine',
   'positive', 'positiveSoft', 'onPositiveSoft', 'caution', 'cautionSoft', 'onCautionSoft', 'cautionStripe',
-  'negative', 'negativeSoft', 'onNegativeSoft', 'critical', 'onCritical', 'criticalSoft', 'onCriticalSoft', 'focusRing', 'scrim',
+  'negative', 'negativeSoft', 'onNegativeSoft', 'critical', 'onCritical', 'criticalSoft', 'onCriticalSoft', 'focusRing', 'scrim', 'ring',
 ];
 const ROLE_ORDER = [
   'primary', 'onPrimary', 'primaryContainer', 'onPrimaryContainer', 'primaryFixed', 'primaryFixedDim', 'onPrimaryFixed', 'onPrimaryFixedVariant', 'inversePrimary',
