@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/kanso-labs/kanso-ui-core/compare/v0.9.0...v0.10.0) (2026-12-08)
+
+
+### Features
+
+* **tokens:** a mono hero figure style ([#191](https://github.com/kanso-labs/kanso-ui-core/issues/191)) ([17e160f](https://github.com/kanso-labs/kanso-ui-core/commit/17e160ff1b3c5df677e530eafd63bc79d75c4de0))
+
 ## [0.9.0](https://github.com/kanso-labs/kanso-ui-core/compare/v0.8.1...v0.9.0) (2026-12-07)
 
 
