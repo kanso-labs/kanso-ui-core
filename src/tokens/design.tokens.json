@@ -912,7 +912,7 @@
       }
     },
     "style": {
-      "$description": "Kanso's own type styles, named as it names them (`t-hero` is tHero). `font` names the face: voice for the serif titles, plain for the interface, mono for figures, which are set with tabular numbers.",
+      "$description": "Kanso's own type styles, named as it names them (`t-hero` is tHero). `font` names the face: voice for the serif titles, plain for the interface, mono for figures, which the components set with tabular numbers, since no style carries them.",
       "tHero": {
         "font": {
           "$value": "{typography.fontFamily.voice}"
