@@ -149,3 +149,42 @@ describe('the spacing scale', () => {
     ])
   })
 })
+
+// The hero figure styles set a large figure whose digits must not shift as it
+// changes: the mono face, so every digit takes one width, at 64/72 and, for a
+// wide window, 76/84. Each library reads them by name, so a step that moves is
+// a change to both.
+describe('the hero figure styles', () => {
+  const mono = /^var\(--kui-typography-font-family-mono, 'Roboto Mono',/u
+  const regular = 'var(--kui-typography-weight-regular, 400)'
+
+  it('set t-figure-hero in the mono face at 64px on 72px', () => {
+    expect(light['--kui-typography-t-figure-hero-font']).toMatch(mono)
+    expect({
+      lineHeight: light['--kui-typography-t-figure-hero-line-height'],
+      size: light['--kui-typography-t-figure-hero-size'],
+      tracking: light['--kui-typography-t-figure-hero-tracking'],
+      weight: light['--kui-typography-t-figure-hero-weight'],
+    }).toEqual({
+      lineHeight: '72px',
+      size: '64px',
+      tracking: '-1px',
+      weight: regular,
+    })
+  })
+
+  it('set t-figure-hero-large in the mono face at 76px on 84px', () => {
+    expect(light['--kui-typography-t-figure-hero-large-font']).toMatch(mono)
+    expect({
+      lineHeight: light['--kui-typography-t-figure-hero-large-line-height'],
+      size: light['--kui-typography-t-figure-hero-large-size'],
+      tracking: light['--kui-typography-t-figure-hero-large-tracking'],
+      weight: light['--kui-typography-t-figure-hero-large-weight'],
+    }).toEqual({
+      lineHeight: '84px',
+      size: '76px',
+      tracking: '-1px',
+      weight: regular,
+    })
+  })
+})

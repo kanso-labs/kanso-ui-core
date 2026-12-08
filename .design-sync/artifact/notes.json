@@ -83,6 +83,14 @@
       "sample": "+106.20",
       "usage": "Amounts and counts at the end of a row, in tables, in meters. Tabular, so columns line up."
     },
+    "t-figure-hero": {
+      "sample": "12:45",
+      "usage": "A large figure whose digits must not shift as it changes, such as a running timer or a count. Tabular, so the width holds. On phones; t-figure-hero-large on wide windows."
+    },
+    "t-figure-hero-large": {
+      "sample": "12:45",
+      "usage": "t-figure-hero on wide windows (web, tablets)."
+    },
     "t-figure-large": {
       "sample": "1,240.50",
       "usage": "A figure that leads a card on the web when the voice face is too soft."

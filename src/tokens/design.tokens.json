@@ -1153,6 +1153,46 @@
           "$value": "{typography.fontWeight.medium}"
         }
       },
+      "tFigureHeroLarge": {
+        "font": {
+          "$value": "{typography.fontFamily.mono}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "76px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "84px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "-1px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.regular}"
+        }
+      },
+      "tFigureHero": {
+        "font": {
+          "$value": "{typography.fontFamily.mono}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "64px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "72px"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "-1px"
+        },
+        "weight": {
+          "$value": "{typography.fontWeight.regular}"
+        }
+      },
       "tFigureLarge": {
         "font": {
           "$value": "{typography.fontFamily.mono}"

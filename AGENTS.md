@@ -94,7 +94,13 @@ family by family.
   when the components do.
 - **Kanso's type styles** are `typography.style`, `--kui-typography-t-hero-size`
   and the rest of each style's properties; its serif is the `voice` family, and
-  the weights gain `light` (300) and `semibold` (600).
+  the weights gain `light` (300) and `semibold` (600). The figure styles are in
+  the `mono` family, so every digit takes one width: `t-figure-hero`, 64/72, and
+  `t-figure-hero-large`, 76/84 for a wide window, both at 400 with -1px
+  tracking, set a large figure, such as a running timer or a count, whose digits
+  must not shift as it changes. No style carries `font-variant-numeric`; a
+  component that draws a figure sets `tabular-nums` itself, or
+  `fontVariant: ['tabular-nums']` on React Native.
 - **Shadows take a value per scheme**: `shadow.1` to `shadow.5` are the light
   levels and `shadow.dark.1` to `5` the dark, each an alias of Kanso's
   `shadow.kanso.light` or `shadow.kanso.dark`. Level 1 is Kanso's shadow-1,
