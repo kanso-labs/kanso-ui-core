@@ -61,7 +61,7 @@
   },
   "author": "Kanso Labs <kanso.labs.org@gmail.com>",
   "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
+    "@arethetypeswrong/cli": "0.18.6",
     "@codecov/rollup-plugin": "2.0.1",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
