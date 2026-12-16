@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.5](https://github.com/kanso-labs/kanso-ui-core/compare/v0.10.4...v0.10.5) (2026-12-16)
+
+
+### Dependencies
+
+* update dependency style-dictionary to v5.8.1 ([#215](https://github.com/kanso-labs/kanso-ui-core/issues/215)) ([9a98791](https://github.com/kanso-labs/kanso-ui-core/commit/9a987910279be5cb4eaab9111dab353e21568664))
+
 ## [0.10.4](https://github.com/kanso-labs/kanso-ui-core/compare/v0.10.3...v0.10.4) (2026-12-12)
 
 
