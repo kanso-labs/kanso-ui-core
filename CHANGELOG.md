@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.6](https://github.com/kanso-labs/kanso-ui-core/compare/v0.10.5...v0.10.6) (2026-12-18)
+
+
+### Dependencies
+
+* update node.js to v26.15.1 ([#218](https://github.com/kanso-labs/kanso-ui-core/issues/218)) ([bf80515](https://github.com/kanso-labs/kanso-ui-core/commit/bf8051557265aa0cef976597c84fc85867b83fff))
+
 ## [0.10.5](https://github.com/kanso-labs/kanso-ui-core/compare/v0.10.4...v0.10.5) (2026-12-16)
 
 
